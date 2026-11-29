@@ -11,6 +11,7 @@ import { RASHIS } from '../services/astronomy';
 import { RASHI_LORDS, GRAHA_MAITRI_MATRIX } from '../services/milan';
 import { KundaliChart } from './KundaliChart';
 import { ShlokaPosterModal, ShlokaPosterData } from './ShlokaPosterModal';
+import { ParchmentSelect } from './ParchmentSelect';
 import {
   HelpCircle,
   Sparkles,
@@ -1166,15 +1167,12 @@ export const PrashnaJyotishPanel: React.FC<PrashnaJyotishPanelProps> = ({ curren
                 <label className="text-xs font-black text-[#5C3A21] block mb-1">
                   {pickLang(lang, 'प्रश्न का विषय:', 'Question Topic:', 'પ્રશ્નનો વિષય:')}
                 </label>
-                <select
+                <ParchmentSelect
                   value={selectedCategoryId}
-                  onChange={(e) => setSelectedCategoryId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#8C6239]/40 bg-[#FAF2E4] text-xs font-bold text-[#4A0E0E]"
-                >
-                  {questionCategories.map((c) => (
-                    <option key={c.id} value={c.id}>{c.label}</option>
-                  ))}
-                </select>
+                  onChange={(val) => setSelectedCategoryId(val)}
+                  title={pickLang(lang, 'प्रश्न का विषय चुनें', 'Select Question Topic', 'પ્રશ્નનો વિષય પસંદ કરો')}
+                  options={questionCategories.map((c) => ({ value: c.id, label: c.label }))}
+                />
               </div>
             </div>
 
@@ -1257,19 +1255,20 @@ export const PrashnaJyotishPanel: React.FC<PrashnaJyotishPanelProps> = ({ curren
               ].map((lbl, idx) => (
                 <div key={lbl} className="p-2.5 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/30 text-center space-y-1">
                   <label className="text-[10px] font-black text-[#8C6239] block">{lbl}</label>
-                  <select
-                    value={ashtaDigits[idx]}
-                    onChange={(e) => {
+                  <ParchmentSelect
+                    value={String(ashtaDigits[idx])}
+                    onChange={(val) => {
                       const next: [number, number, number] = [...ashtaDigits] as [number, number, number];
-                      next[idx] = Number(e.target.value);
+                      next[idx] = Number(val);
                       setAshtaDigits(next);
                     }}
-                    className="w-full px-2 py-1.5 rounded-lg bg-[#FFFDF8] border border-[#8C6239]/40 font-black text-center text-sm text-[#6E1409]"
-                  >
-                    {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                      <option key={n} value={n}>{n}</option>
-                    ))}
-                  </select>
+                    title={lbl}
+                    compact
+                    options={[1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
+                      value: String(n),
+                      label: String(n),
+                    }))}
+                  />
                 </div>
               ))}
             </div>
@@ -1347,15 +1346,12 @@ export const PrashnaJyotishPanel: React.FC<PrashnaJyotishPanelProps> = ({ curren
                 <label className="text-xs font-black text-[#5C3A21] block mb-1">
                   {pickLang(lang, 'कार्य भाव (विषय):', 'Query House (Topic):', 'કાર્ય ભાવ (વિષય):')}
                 </label>
-                <select
+                <ParchmentSelect
                   value={selectedCategoryId}
-                  onChange={(e) => setSelectedCategoryId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#8C6239]/40 bg-[#FAF2E4] text-xs font-bold text-[#4A0E0E]"
-                >
-                  {questionCategories.map((c) => (
-                    <option key={c.id} value={c.id}>{c.label}</option>
-                  ))}
-                </select>
+                  onChange={(val) => setSelectedCategoryId(val)}
+                  title={pickLang(lang, 'कार्य भाव (विषय) चुनें', 'Select Query Topic', 'કાર્ય ભાવ પસંદ કરો')}
+                  options={questionCategories.map((c) => ({ value: c.id, label: c.label }))}
+                />
               </div>
             </div>
 

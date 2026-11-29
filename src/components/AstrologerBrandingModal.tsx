@@ -20,7 +20,6 @@ import {
   saveAstrologerBranding,
 } from '../services/storage';
 import { ShaktiLogo } from './ShaktiLogo';
-import { ZeroScrollPager } from './ZeroScrollPager';
 import { useLanguage } from '../i18n';
 
 function pickL<T>(lang: string, hi: T, en: T, gu: T): T {
@@ -135,10 +134,13 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
         </div>
 
         {/* Scrollable Form Body */}
-        <ZeroScrollPager className="flex-1 overflow-hidden min-h-0" contentClassName="p-4 space-y-4">
+        <div
+          className="flex-1 overflow-y-auto overscroll-contain min-h-0 p-4 space-y-3.5"
+          data-swipe-ignore="true"
+        >
           {/* Feature Toggle */}
-          <div className="flex items-center justify-between p-3.5 bg-[#F4E8D1] border-2 border-[#8C6239]/40 rounded-xl shadow-xs">
-            <div className="space-y-0.5">
+          <div className="flex items-center justify-between p-3 bg-[#F4E8D1] border-2 border-[#8C6239]/40 rounded-xl shadow-xs">
+            <div className="space-y-0.5 pr-2">
               <div className="text-xs font-bold text-[#5C3A21] flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-[#B56A00]" />
                 <span>
@@ -153,13 +155,13 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
               <p className="text-[11px] text-[#735133]">
                 {pickL(
                   cLang,
-                  'दैनिक व्हाट्सएप पंचांग कार्ड और कुंडली पर आपका नाम दिखेगा',
-                  'Your name will appear on daily WhatsApp Panchang cards and Kundali exports',
-                  'દૈનિક વોટ્સએપ પંચાંગ કાર્ડ અને કુંડળી પર તમારું નામ દેખાશે'
+                  'दैनिक व्हाट्सएप पंचांग कार्ड और कुंडली PDF पर आपका नाम व लोगो दिखेगा',
+                  'Your name & logo will appear on daily Panchang cards and Kundali PDFs',
+                  'દૈનિક વોટ્સએપ પંચાંગ કાર્ડ અને કુંડળી PDF પર તમારું નામ અને લોગો દેખાશે'
                 )}
               </p>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
+            <label className="relative inline-flex items-center cursor-pointer shrink-0">
               <input
                 type="checkbox"
                 checked={branding.enabled}
@@ -168,6 +170,59 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
               />
               <div className="w-11 h-6 bg-stone-300 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#B56A00]"></div>
             </label>
+          </div>
+
+          {/* Custom Logo Upload (Visible Immediately at Top) */}
+          <div className="p-3 rounded-xl bg-[#F4E8D1] border border-[#B56A00]/45 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              {branding.logoDataUrl ? (
+                <img
+                  src={branding.logoDataUrl}
+                  alt="Logo"
+                  className="w-11 h-11 rounded-xl object-cover border-2 border-[#B56A00] bg-white shrink-0"
+                />
+              ) : (
+                <div className="w-11 h-11 rounded-xl bg-[#FAF2E4] border border-dashed border-[#8C6239]/60 flex items-center justify-center text-[#8C6239] shrink-0">
+                  <ImagePlus className="w-5 h-5" />
+                </div>
+              )}
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#5C3A21] truncate">
+                  {pickL(cLang, 'आपका लोगो (Custom Logo)', 'Your Brand Logo', 'તમારો લોગો')}
+                </div>
+                <div className="text-[10.5px] text-[#735133]">
+                  {pickL(cLang, 'PDF कवर, रिपोर्ट व कार्ड पर दिखेगा', 'Shown on PDF cover, reports & cards', 'PDF કવર અને કાર્ડ પર દેખાશે')}
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleLogoUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => logoInputRef.current?.click()}
+                className="px-3 py-2 rounded-xl bg-[#5C3A21] text-white text-xs font-bold cursor-pointer hover:bg-[#462B17]"
+              >
+                {branding.logoDataUrl
+                  ? pickL(cLang, 'बदलें', 'Change', 'બદલો')
+                  : pickL(cLang, 'अपलोड', 'Upload', 'અપલોડ')}
+              </button>
+              {branding.logoDataUrl && (
+                <button
+                  type="button"
+                  onClick={() => setBranding({ ...branding, logoDataUrl: '' })}
+                  className="p-2 rounded-xl bg-rose-100 text-rose-700 cursor-pointer hover:bg-rose-200"
+                  aria-label="Remove logo"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Form Fields */}
@@ -193,7 +248,7 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
                     'e.g. Acharya / Jyotishi Name',
                     'દા.ત. આચાર્ય / જ્યોતિષીનું નામ'
                   )}
-                  className="w-full pl-9 pr-3 py-2 text-xs font-bold bg-[#FAF2E4] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
+                  className="w-full pl-9 pr-3 py-2 text-xs font-bold bg-[#FFFDF8] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
                 />
               </div>
             </div>
@@ -215,7 +270,7 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
                       'e.g. Vedic Astrologer & Karmakand Scholar',
                       'દા.ત. વૈદિક જ્યોતિષી અને કર્મકાંડ વિદ્વાન'
                     )}
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF2E4] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#FFFDF8] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
                   />
                 </div>
               </div>
@@ -231,7 +286,7 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
                     value={branding.phone}
                     onChange={(e) => setBranding({ ...branding, phone: e.target.value })}
                     placeholder={pickL(cLang, 'उदा. +91 98765 43210', 'e.g. +91 98765 43210', 'દા.ત. +91 98765 43210')}
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF2E4] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#FFFDF8] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
                   />
                 </div>
               </div>
@@ -254,7 +309,7 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
                       'e.g. Vadodara (Gujarat) / Varanasi',
                       'દા.ત. વડોદરા (ગુજરાત) / વારાણસી'
                     )}
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF2E4] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#FFFDF8] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
                   />
                 </div>
               </div>
@@ -280,87 +335,34 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
                       'e.g. Shri Shakti Jyotish Sansthan',
                       'દા.ત. શ્રી શક્તિ જ્યોતિષ સંસ્થાન'
                     )}
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF2E4] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#FFFDF8] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
                   />
                 </div>
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[#5C3A21] mb-1">
-                {pickL(
-                  cLang,
-                  'विशेषज्ञता / सेवाएँ (Services provided):',
-                  'Specializations / Services Provided:',
-                  'વિશેષજ્ઞતા / સેવાઓ (Services provided):'
-                )}
-              </label>
-              <input
-                type="text"
-                value={branding.specialization || ''}
-                onChange={(e) => setBranding({ ...branding, specialization: e.target.value })}
-                placeholder={pickL(
-                  cLang,
-                  'उदा. जन्म पत्रिका, विवाह मेलापक, वास्तु दोष निवारण, महामृत्युंजय अनुष्ठान',
-                  'e.g. Janma Kundali, Marriage Matching, Vastu Remedies, Anushthan',
-                  'દા.ત. જન્મ પત્રિકા, લગ્ન મેળાપક, વાસ્તુ દોષ નિવારણ, મહામૃત્યુંજય અનુષ્ઠાન'
-                )}
-                className="w-full px-3 py-2 text-xs bg-[#FAF2E4] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
-              />
-            </div>
-
-            {/* Custom Logo Upload + Website / Email */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              <div className="p-2.5 rounded-xl bg-[#F4E8D1] border border-[#8C6239]/40 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  {branding.logoDataUrl ? (
-                    <img
-                      src={branding.logoDataUrl}
-                      alt="Logo"
-                      className="w-10 h-10 rounded-lg object-cover border border-[#B56A00] bg-white shrink-0"
-                    />
-                  ) : (
-                    <div className="w-10 h-10 rounded-lg bg-[#FAF2E4] border border-dashed border-[#8C6239]/50 flex items-center justify-center text-[#8C6239] shrink-0">
-                      <ImagePlus className="w-4 h-4" />
-                    </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-xs font-bold text-[#5C3A21] mb-1">
+                  {pickL(
+                    cLang,
+                    'विशेषज्ञता / सेवाएँ:',
+                    'Specializations / Services:',
+                    'વિશેષજ્ઞતા / સેવાઓ:'
                   )}
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-[#5C3A21] truncate">
-                      {pickL(cLang, 'आपका लोगो (Custom Logo)', 'Your Brand Logo', 'તમારો લોગો')}
-                    </div>
-                    <div className="text-[10px] text-[#735133]">
-                      {pickL(cLang, 'PDF कवर व हेडर पर दिखेगा', 'Shown on PDF cover & cards', 'PDF કવર પર દેખાશે')}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <input
-                    ref={logoInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleLogoUpload}
-                    className="hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => logoInputRef.current?.click()}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#5C3A21] text-white text-[10px] font-bold cursor-pointer hover:bg-[#462B17]"
-                  >
-                    {branding.logoDataUrl
-                      ? pickL(cLang, 'बदलें', 'Change', 'બદલો')
-                      : pickL(cLang, 'अपलोड', 'Upload', 'અપલોડ')}
-                  </button>
-                  {branding.logoDataUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setBranding({ ...branding, logoDataUrl: '' })}
-                      className="p-1.5 rounded-lg bg-rose-100 text-rose-700 cursor-pointer hover:bg-rose-200"
-                      aria-label="Remove logo"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                </label>
+                <input
+                  type="text"
+                  value={branding.specialization || ''}
+                  onChange={(e) => setBranding({ ...branding, specialization: e.target.value })}
+                  placeholder={pickL(
+                    cLang,
+                    'उदा. जन्म पत्रिका, विवाह मिलान, वास्तु',
+                    'e.g. Kundali, Matching, Vastu',
+                    'દા.ત. જન્મ પત્રિકા, મિલાન, વાસ્તુ'
                   )}
-                </div>
+                  className="w-full px-3 py-2 text-xs bg-[#FFFDF8] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
+                />
               </div>
 
               <div>
@@ -374,7 +376,7 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
                     value={branding.website || ''}
                     onChange={(e) => setBranding({ ...branding, website: e.target.value })}
                     placeholder="www.yourjyotish.in / email"
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF2E4] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#FFFDF8] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
                   />
                 </div>
               </div>
@@ -382,7 +384,7 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
           </div>
 
           {/* Live Preview Card */}
-          <div className="pt-2">
+          <div className="pt-1">
             <div className="text-[11px] font-bold text-[#8C6239] mb-1.5 uppercase tracking-wider flex items-center gap-1">
               <Share2 className="w-3.5 h-3.5 text-[#B56A00]" />
               <span>
@@ -441,7 +443,7 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
               </div>
             </div>
           </div>
-        </ZeroScrollPager>
+        </div>
 
         {/* Footer */}
         <div className="p-3 bg-[#F4E8D1] border-t border-[#8C6239]/30 flex items-center justify-between gap-2">

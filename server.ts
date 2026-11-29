@@ -2,7 +2,7 @@ import express, { Request, Response } from "express";
 import path from "path";
 import fs from "fs";
 import { createServer as createViteServer } from "vite";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, Type } from "@google/genai";
 
 async function startServer() {
   const app = express();
@@ -744,6 +744,187 @@ Return ONLY a valid JSON object with the following structure:
     } catch (err: any) {
       console.error("Face Analysis API error:", err);
       return res.status(200).json({ ok: false, error: err?.message || "SERVER_ERROR" });
+    }
+  });
+
+  // AI DMIT Fingerprint Photo Analysis Endpoint (Single Finger or Multi-Finger Hand Photo)
+  app.post("/api/dmit/analyze-fingerprint", async (req: Request, res: Response) => {
+    try {
+      const { imageBase64, imageMimeType, fingerId, fingerLabel, mode, lang } = req.body || {};
+      const cLang = String(lang || "hi").slice(0, 2).toLowerCase();
+      const targetLanguage = cLang === "en" ? "English" : cLang === "gu" ? "Gujarati" : "Hindi";
+      const ai = getGeminiClient();
+
+      if (!imageBase64 || typeof imageBase64 !== "string") {
+        return res.status(400).json({
+          ok: false,
+          error: "MISSING_IMAGE",
+          message:
+            cLang === "en"
+              ? "Please upload a clear fingerprint or fingertip photo."
+              : cLang === "gu"
+              ? "કૃપા કરીને આંગળીના ફિંગરપ્રિન્ટનો સ્પષ્ટ ફોટો અપલોડ કરો."
+              : "कृपया उंगली या अंगूठे के फिंगरप्रिंट का स्पष्ट फोटो अपलोड करें।",
+        });
+      }
+
+      if (!ai) {
+        return res.status(503).json({
+          ok: false,
+          error: "GEMINI_API_KEY_MISSING",
+          message:
+            cLang === "en"
+              ? "AI vision service is not configured on the server. Please check API key in Settings > Secrets."
+              : cLang === "gu"
+              ? "સર્વર પર AI વિઝન સેવા ઉપલબ્ધ નથી."
+              : "सर्वर पर AI विज़न सेवा अभी कॉन्फ़िगर नहीं है।",
+        });
+      }
+
+      const scanMode = mode === "hand" ? "hand" : "single";
+      const targetSlot = String(fingerId || "R1").toUpperCase();
+      const targetLabelStr = String(fingerLabel || targetSlot);
+
+      const prompt = `You are a dermatoglyphics (DMIT) visual fingerprint pattern specialist.
+Analyze the uploaded photo carefully.
+Scan Mode: ${scanMode === "hand" ? "Multiple fingertips / full hand photo" : `Single fingertip photo (${targetSlot} - ${targetLabelStr})`}.
+
+Classify the visible dermatoglyphic ridge pattern strictly into one of these 4 exact enum keys:
+- "whorl" (concentric circles, spiral, target, double loop, or peacock eye)
+- "ulnar_loop" (classic flowing loop ridges curving toward one side — most common)
+- "radial_loop" (reverse/angled loop curving opposite to typical ulnar direction or tented asymmetrical loop)
+- "arch" (gentle wave-like ridges entering one side and exiting the other with no delta/core)
+
+Rules:
+1. If the photo does NOT show any finger, thumb, hand, or skin ridges (e.g. a wall, object, blank screen, face), set "isFingerprintClear" to false and explain politely in "ridgeObservation" and "personalityAnswer" that a close-up, well-lit photo of the fingertip/thumb pad is needed.
+2. If a finger/thumb/hand IS visible, set "isFingerprintClear" to true even if phone camera resolution makes fine ridges slightly soft — infer the closest dermatoglyphic pattern honestly and reflect real clarity in "confidence" (between 55 and 96).
+3. In "hand" mode, also populate "detectedFingers" array with entries for any visible fingers (using fingerId among L1,L2,L3,L4,L5,R1,R2,R3,R4,R5). In "single" mode, return 1 entry for "${targetSlot}" inside "detectedFingers".
+4. Write "ridgeObservation", "personalityAnswer", "learningAdvice", and "careerAnswer" strictly in natural, respectful, clear ${targetLanguage} (do NOT mix unwanted English paragraphs when Hindi/Gujarati is requested). Keep "personalityAnswer" warm, insightful, and specific to ${targetLabelStr} and the detected ridge pattern.`;
+
+      const cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, "");
+      const modelsToTry = ["gemini-4-hydrogen", "gemini-3.1-flash-lite"];
+      let parsed: any = null;
+      let lastErrMsg = "";
+
+      for (const model of modelsToTry) {
+        try {
+          const response = await ai.models.generateContent({
+            model,
+            contents: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: imageMimeType || "image/jpeg",
+                    data: cleanBase64,
+                  },
+                },
+                { text: prompt },
+              ],
+            },
+            config: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: Type.OBJECT,
+                properties: {
+                  isFingerprintClear: { type: Type.BOOLEAN },
+                  detectedPattern: {
+                    type: Type.STRING,
+                    description: "Must be one of: whorl, ulnar_loop, radial_loop, arch",
+                  },
+                  confidence: { type: Type.INTEGER },
+                  ridgeObservation: { type: Type.STRING },
+                  personalityAnswer: { type: Type.STRING },
+                  learningAdvice: { type: Type.STRING },
+                  careerAnswer: { type: Type.STRING },
+                  detectedFingers: {
+                    type: Type.ARRAY,
+                    items: {
+                      type: Type.OBJECT,
+                      properties: {
+                        fingerId: { type: Type.STRING },
+                        pattern: { type: Type.STRING },
+                      },
+                      required: ["fingerId", "pattern"],
+                    },
+                  },
+                },
+                required: [
+                  "isFingerprintClear",
+                  "detectedPattern",
+                  "confidence",
+                  "ridgeObservation",
+                  "personalityAnswer",
+                  "learningAdvice",
+                  "careerAnswer",
+                ],
+              },
+            },
+          });
+
+          const raw = (response.text ?? "").trim();
+          if (raw) {
+            parsed = JSON.parse(raw);
+            break;
+          }
+        } catch (mErr: any) {
+          lastErrMsg = mErr?.message || String(mErr);
+          console.warn(`DMIT fingerprint analysis model ${model} failed:`, lastErrMsg);
+        }
+      }
+
+      if (!parsed) {
+        return res.status(502).json({
+          ok: false,
+          error: "VISION_ANALYSIS_FAILED",
+          message:
+            cLang === "en"
+              ? `Could not analyze fingerprint photo right now (${lastErrMsg || "try again"}).`
+              : cLang === "gu"
+              ? "અત્યારે ફિંગરપ્રિન્ટ ફોટો વિશ્લેષણ થઈ શક્યું નથી. કૃપા કરીને ફરી પ્રયાસ કરો."
+              : "अभी फिंगरप्रिंट फोटो का विश्लेषण नहीं हो सका। कृपया स्पष्ट रोशनी में पुनः प्रयास करें।",
+        });
+      }
+
+      const VALID = new Set(["whorl", "ulnar_loop", "radial_loop", "arch"]);
+      const normPattern = (p: any): "whorl" | "ulnar_loop" | "radial_loop" | "arch" => {
+        const s = String(p || "").toLowerCase().trim();
+        if (VALID.has(s)) return s as any;
+        if (s.includes("whorl") || s.includes("चक्र")) return "whorl";
+        if (s.includes("radial") || s.includes("विपरीत")) return "radial_loop";
+        if (s.includes("arch") || s.includes("आर्च") || s.includes("चाप")) return "arch";
+        return "ulnar_loop";
+      };
+
+      const validFingerIds = new Set(["L1", "L2", "L3", "L4", "L5", "R1", "R2", "R3", "R4", "R5"]);
+      const detectedFingers = Array.isArray(parsed.detectedFingers)
+        ? parsed.detectedFingers
+            .filter((f: any) => f && validFingerIds.has(String(f.fingerId || "").toUpperCase()))
+            .map((f: any) => ({
+              fingerId: String(f.fingerId).toUpperCase(),
+              pattern: normPattern(f.pattern),
+            }))
+        : [];
+
+      return res.status(200).json({
+        ok: true,
+        data: {
+          isFingerprintClear: Boolean(parsed.isFingerprintClear),
+          detectedPattern: normPattern(parsed.detectedPattern),
+          confidence: Math.max(40, Math.min(99, Number(parsed.confidence) || 78)),
+          ridgeObservation: String(parsed.ridgeObservation || ""),
+          personalityAnswer: String(parsed.personalityAnswer || ""),
+          learningAdvice: String(parsed.learningAdvice || ""),
+          careerAnswer: String(parsed.careerAnswer || ""),
+          detectedFingers,
+        },
+      });
+    } catch (err: any) {
+      console.error("DMIT Fingerprint API error:", err);
+      return res.status(500).json({
+        ok: false,
+        error: err?.message || "SERVER_ERROR",
+        message: "फिंगरप्रिंट फोटो विश्लेषण में तकनीकी त्रुटि आई।",
+      });
     }
   });
 

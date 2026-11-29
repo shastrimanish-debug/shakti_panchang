@@ -4,6 +4,7 @@ import { useLanguage } from '../i18n';
 import { RASHIS } from '../services/astronomy';
 import { formatPlanetLabel, formatRashiName } from '../services/advancedAstrology';
 import { Compass, Home, Sparkles, CheckCircle2, AlertTriangle, Copy, Check } from 'lucide-react';
+import { ParchmentSelect } from './ParchmentSelect';
 
 interface AstroVastuViewProps {
   activeKundali?: KundaliData | null;
@@ -259,47 +260,46 @@ export const AstroVastuView: React.FC<AstroVastuViewProps> = ({ activeKundali })
             <label className="text-[11px] font-black text-[#5C3A21] block mb-1">
               {L('जन्म लग्न (Ascendant):', 'Birth Ascendant (Lagna):', 'જન્મ લગ્ન:')}
             </label>
-            <select
-              value={selectedLagnaIdx}
-              onChange={(e) => setSelectedLagnaIdx(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-[#8C6239]/40 bg-[#FAF2E4] text-xs font-bold text-[#4A0E0E]"
-            >
-              {RASHIS.map((_, idx) => (
-                <option key={idx} value={idx}>
-                  {idx + 1}. {formatRashiName(idx, cLang)}
-                </option>
-              ))}
-            </select>
+            <ParchmentSelect
+              value={String(selectedLagnaIdx)}
+              onChange={(val) => setSelectedLagnaIdx(Number(val))}
+              title={L('जन्म लग्न चुनें', 'Select Birth Ascendant', 'જન્મ લગ્ન પસંદ કરો')}
+              options={RASHIS.map((_, idx) => ({
+                value: String(idx),
+                label: `${idx + 1}. ${formatRashiName(idx, cLang)}`,
+              }))}
+            />
           </div>
           <div>
             <label className="text-[11px] font-black text-[#5C3A21] block mb-1">
               {L('सक्रिय महादशा ग्रह:', 'Active Mahadasha Planet:', 'સક્રિય મહાદશા ગ્રહ:')}
             </label>
-            <select
+            <ParchmentSelect
               value={activeMaha}
-              onChange={(e) => setActiveMaha(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#8C6239]/40 bg-[#FAF2E4] text-xs font-bold text-[#4A0E0E]"
-            >
-              {PLANETS_LIST.map((p) => (
-                <option key={p} value={p}>{formatPlanetLabel(p, cLang)}</option>
-              ))}
-            </select>
+              onChange={(val) => setActiveMaha(val)}
+              title={L('सक्रिय महादशा ग्रह चुनें', 'Select Mahadasha Planet', 'મહાદશા ગ્રહ પસંદ કરો')}
+              options={PLANETS_LIST.map((p) => ({
+                value: p,
+                label: formatPlanetLabel(p, cLang),
+              }))}
+            />
           </div>
           <div>
             <label className="text-[11px] font-black text-[#5C3A21] block mb-1">
               {L('मुख्य जीवन लक्ष्य:', 'Primary Life Focus:', 'મુખ્ય જીવન લક્ષ્ય:')}
             </label>
-            <select
+            <ParchmentSelect
               value={selectedGoal}
-              onChange={(e) => setSelectedGoal(e.target.value as 'wealth' | 'career' | 'marriage' | 'health' | 'peace')}
-              className="w-full px-3 py-2 rounded-xl border border-[#8C6239]/40 bg-[#FAF2E4] text-xs font-bold text-[#4A0E0E]"
-            >
-              <option value="wealth">{L('💰 धन, नकद प्रवाह व लाभ', '💰 Wealth & Cash Flow', '💰 ધન અને લાભ')}</option>
-              <option value="career">{L('💼 नौकरी, पदोन्नति व यश', '💼 Career & Fame', '💼 નોકરી અને યશ')}</option>
-              <option value="marriage">{L('💍 विवाह व दाम्पत्य मधुरता', '💍 Marriage & Harmony', '💍 લગ્ન અને દાંપત્ય')}</option>
-              <option value="health">{L('🌿 स्वास्थ्य व रोग मुक्ति', '🌿 Health & Immunity', '🌿 સ્વાસ્થ્ય અને આરોગ્ય')}</option>
-              <option value="peace">{L('🧘 मानसिक शांति व शिक्षा', '🧘 Peace & Education', '🧘 શાંતિ અને શિક્ષણ')}</option>
-            </select>
+              onChange={(val) => setSelectedGoal(val as 'wealth' | 'career' | 'marriage' | 'health' | 'peace')}
+              title={L('मुख्य जीवन लक्ष्य चुनें', 'Select Primary Life Focus', 'મુખ્ય જીવન લક્ષ્ય પસંદ કરો')}
+              options={[
+                { value: 'wealth', label: L('💰 धन, नकद प्रवाह व लाभ', '💰 Wealth & Cash Flow', '💰 ધન અને લાભ') },
+                { value: 'career', label: L('💼 नौकरी, पदोन्नति व यश', '💼 Career & Fame', '💼 નોકરી અને યશ') },
+                { value: 'marriage', label: L('💍 विवाह व दाम्पत्य मधुरता', '💍 Marriage & Harmony', '💍 લગ્ન અને દાંપત્ય') },
+                { value: 'health', label: L('🌿 स्वास्थ्य व रोग मुक्ति', '🌿 Health & Immunity', '🌿 સ્વાસ્થ્ય અને આરોગ્ય') },
+                { value: 'peace', label: L('🧘 मानसिक शांति व शिक्षा', '🧘 Peace & Education', '🧘 શાંતિ અને શિક્ષણ') },
+              ]}
+            />
           </div>
         </div>
 

@@ -1,6 +1,21 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../i18n';
-import { Fingerprint, Brain, Sparkles, Copy, Check, Info } from 'lucide-react';
+import { getUmaApiEndpoints } from '../services/UmaVoiceService';
+import { ParchmentSelect } from './ParchmentSelect';
+import {
+  Fingerprint,
+  Brain,
+  Sparkles,
+  Copy,
+  Check,
+  Info,
+  Camera,
+  Upload,
+  Loader2,
+  AlertTriangle,
+  CheckCircle2,
+  Trash2,
+} from 'lucide-react';
 
 type RidgePattern = 'whorl' | 'ulnar_loop' | 'radial_loop' | 'arch';
 
@@ -12,6 +27,20 @@ interface FingerSlot {
   labelGu: string;
   lobe: 'Prefrontal' | 'Frontal' | 'Parietal' | 'Temporal' | 'Occipital';
   intelligenceKey: string;
+}
+
+interface FingerprintScanResult {
+  targetId: string; // 'HAND' or 'L1'..'R5'
+  targetLabel: string;
+  photoPreview: string;
+  isFingerprintClear: boolean;
+  detectedPattern: RidgePattern;
+  confidence: number;
+  ridgeObservation: string;
+  personalityAnswer: string;
+  learningAdvice: string;
+  careerAnswer: string;
+  detectedFingers: { fingerId: string; pattern: RidgePattern }[];
 }
 
 const FINGERS: FingerSlot[] = [
@@ -61,6 +90,38 @@ function PatternIcon({ pattern }: { pattern: RidgePattern }) {
   );
 }
 
+/**
+ * Compress uploaded finger/hand photo to <= 900px JPEG for fast mobile upload.
+ */
+function compressImageFile(file: File): Promise<{ dataUrl: string; mimeType: string }> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('FILE_READ_FAILED'));
+    reader.onload = () => {
+      const src = typeof reader.result === 'string' ? reader.result : '';
+      if (!src) return reject(new Error('EMPTY_IMAGE'));
+      const img = new Image();
+      img.onerror = () => resolve({ dataUrl: src, mimeType: file.type || 'image/jpeg' });
+      img.onload = () => {
+        const maxSide = 900;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(64, Math.round(img.width * scale));
+        const h = Math.max(64, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve({ dataUrl: src, mimeType: file.type || 'image/jpeg' });
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/jpeg', 0.85);
+        resolve({ dataUrl: compressed, mimeType: 'image/jpeg' });
+      };
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export const DmitView: React.FC = () => {
   const { language } = useLanguage();
   const cLang = (language || 'hi').slice(0, 2).toLowerCase();
@@ -71,7 +132,17 @@ export const DmitView: React.FC = () => {
     L1: 'whorl', L2: 'ulnar_loop', L3: 'ulnar_loop', L4: 'whorl', L5: 'ulnar_loop',
     R1: 'whorl', R2: 'whorl', R3: 'ulnar_loop', R4: 'radial_loop', R5: 'arch',
   });
+  const [fingerPhotos, setFingerPhotos] = useState<Record<string, string>>({});
+  const [scanTarget, setScanTarget] = useState<string>('R1');
+  const [isScanning, setIsScanning] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [scanResult, setScanResult] = useState<FingerprintScanResult | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+  const perFingerInputRef = useRef<HTMLInputElement>(null);
+  const pendingFingerIdRef = useRef<string>('R1');
 
   const cyclePattern = (fingerId: string) => {
     const order: RidgePattern[] = ['whorl', 'ulnar_loop', 'radial_loop', 'arch'];
@@ -86,6 +157,138 @@ export const DmitView: React.FC = () => {
     if (p === 'ulnar_loop') return L('शंख लूप (Loop)', 'Ulnar Loop', 'શંખ લૂપ');
     if (p === 'radial_loop') return L('विपरीत लूप (Radial)', 'Radial Loop', 'વિપરીત લૂપ');
     return L('सीप / चाप (Arch)', 'Arch', 'આર્ચ (Arch)');
+  };
+
+  const getTargetLabel = (targetId: string) => {
+    if (targetId === 'HAND') {
+      return L('पूरे हाथ / एकाधिक उंगलियाँ (Auto Scan)', 'Full Hand / Multiple Fingers (Auto)', 'આખો હાથ / બધી આંગળીઓ');
+    }
+    const f = FINGERS.find((item) => item.id === targetId);
+    return f ? L(f.labelHi, f.labelEn, f.labelGu) : targetId;
+  };
+
+  const analyzeUploadedPhoto = async (file: File, targetId: string) => {
+    setIsScanning(true);
+    setScanError(null);
+    try {
+      const { dataUrl, mimeType } = await compressImageFile(file);
+      const targetLabel = getTargetLabel(targetId);
+      const mode = targetId === 'HAND' ? 'hand' : 'single';
+
+      if (targetId !== 'HAND') {
+        setFingerPhotos((prev) => ({ ...prev, [targetId]: dataUrl }));
+      }
+
+      const endpoints = getUmaApiEndpoints('/api/dmit/analyze-fingerprint');
+      let json: any = null;
+      let lastErr = '';
+
+      for (const url of endpoints) {
+        try {
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              imageBase64: dataUrl,
+              imageMimeType: mimeType,
+              fingerId: targetId === 'HAND' ? 'HAND' : targetId,
+              fingerLabel: targetLabel,
+              mode,
+              lang: cLang,
+            }),
+          });
+          const body = await resp.json().catch(() => null);
+          if (resp.ok && body?.ok && body?.data) {
+            json = body;
+            break;
+          }
+          lastErr = body?.message || body?.error || `HTTP ${resp.status}`;
+        } catch (fetchErr: any) {
+          lastErr = fetchErr?.message || 'Network error';
+        }
+      }
+
+      if (!json?.ok || !json?.data) {
+        setScanError(
+          lastErr ||
+            L(
+              'फिंगरप्रिंट फोटो का ऑनलाइन विश्लेषण अभी पूरा नहीं हो सका। कृपया इंटरनेट जांचें या नीचे उंगली कार्ड पर टैप करके पैटर्न चुनें।',
+              'Could not complete fingerprint photo analysis right now. Please check connection or tap finger cards manually.',
+              'ફિંગરપ્રિન્ટ ફોટો વિશ્લેષણ અત્યારે થઈ શક્યું નથી. ઇન્ટરનેટ તપાસો અથવા નીચે આંગળી કાર્ડ પર ટેપ કરો.'
+            )
+        );
+        return;
+      }
+
+      const data = json.data;
+      const detectedPattern: RidgePattern = data.detectedPattern || 'ulnar_loop';
+      const detectedFingers: { fingerId: string; pattern: RidgePattern }[] = Array.isArray(data.detectedFingers)
+        ? data.detectedFingers
+        : [];
+
+      // Update finger pattern cards automatically when a finger/hand is detected
+      if (data.isFingerprintClear) {
+        setPatterns((prev) => {
+          const next = { ...prev };
+          if (mode === 'hand' && detectedFingers.length > 0) {
+            for (const df of detectedFingers) {
+              if (df.fingerId && next[df.fingerId]) {
+                next[df.fingerId] = df.pattern;
+              }
+            }
+          } else if (targetId !== 'HAND' && next[targetId]) {
+            next[targetId] = detectedPattern;
+          }
+          return next;
+        });
+      }
+
+      setScanResult({
+        targetId,
+        targetLabel,
+        photoPreview: dataUrl,
+        isFingerprintClear: Boolean(data.isFingerprintClear),
+        detectedPattern,
+        confidence: Number(data.confidence) || 78,
+        ridgeObservation: data.ridgeObservation || '',
+        personalityAnswer: data.personalityAnswer || '',
+        learningAdvice: data.learningAdvice || '',
+        careerAnswer: data.careerAnswer || '',
+        detectedFingers,
+      });
+    } catch (err: any) {
+      setScanError(
+        err?.message ||
+          L(
+            'फोटो पढ़ने में त्रुटि आई। कृपया स्पष्ट रोशनी में उंगली के सिरे का फोटो लें।',
+            'Could not read the photo. Please upload a clear, well-lit fingertip photo.',
+            'ફોટો વાંચવામાં ભૂલ આવી. કૃપા કરીને સ્પષ્ટ પ્રકાશમાં ફોટો લો.'
+          )
+      );
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
+  const handleMainFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    void analyzeUploadedPhoto(file, scanTarget);
+  };
+
+  const handlePerFingerFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    void analyzeUploadedPhoto(file, pendingFingerIdRef.current);
+  };
+
+  const triggerPerFingerUpload = (fingerId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    pendingFingerIdRef.current = fingerId;
+    setScanTarget(fingerId);
+    perFingerInputRef.current?.click();
   };
 
   const report = useMemo(() => {
@@ -136,30 +339,83 @@ export const DmitView: React.FC = () => {
   }, [patterns, cLang]);
 
   const handleCopy = () => {
-    const txt = [
-      L(`॥ DMIT मल्टीपल इंटेलिजेंस रिपोर्ट${studentName ? ` — ${studentName}` : ''} ॥`, `|| DMIT Multiple Intelligence Report${studentName ? ` — ${studentName}` : ''} ||`, `॥ DMIT મલ્ટિપલ ઇન્ટેલિજન્સ રિપોર્ટ${studentName ? ` — ${studentName}` : ''} ॥`),
+    const lines = [
+      L(`॥ DMIT फिंगरप्रिंट व मल्टीपल इंटेलिजेंस रिपोर्ट${studentName ? ` — ${studentName}` : ''} ॥`, `|| DMIT Multiple Intelligence Report${studentName ? ` — ${studentName}` : ''} ||`, `॥ DMIT મલ્ટિપલ ઇન્ટેલિજન્સ રિપોર્ટ${studentName ? ` — ${studentName}` : ''} ॥`),
       `${L('मस्तिष्क संतुलन:', 'Brain Balance:', 'મગજ સંતુલન:')} Left ${report.leftBrainPct}% | Right ${report.rightBrainPct}%`,
       `${L('सीखने की शैली (VAK):', 'Learning Style (VAK):', 'શીખવાની શૈલી:')} Visual ${report.visualPct}% • Auditory ${report.auditoryPct}% • Kinesthetic ${report.kinestheticPct}%`,
       `${L('शीर्ष ३ बुद्धिमत्ता:', 'Top 3 Intelligences:', 'ટોચની ૩ બુદ્ધિમત્તા:')} ${report.miList.slice(0, 3).map((m) => `${m.name} (${m.score}%)`).join(' | ')}`,
       `${L('करियर मार्गदर्शन:', 'Career Fit:', 'કરિયર માર્ગદર્શન:')} ${report.careerPaths.join(' • ')}`,
-    ].join('\n');
-    navigator.clipboard?.writeText(txt).catch(() => {});
+    ];
+    if (scanResult?.isFingerprintClear && scanResult.personalityAnswer) {
+      lines.push('');
+      lines.push(`${L('फोटो विश्लेषण उत्तर', 'Photo Scan Answer', 'ફોટો વિશ્લેષણ ઉત્તર')} (${scanResult.targetLabel} — ${patternLabel(scanResult.detectedPattern)}):`);
+      lines.push(scanResult.personalityAnswer);
+      if (scanResult.careerAnswer) lines.push(scanResult.careerAnswer);
+    }
+    navigator.clipboard?.writeText(lines.join('\n')).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const targetOptions = [
+    {
+      value: 'R1',
+      label: L('दायाँ अंगूठा (R1 — आत्म-नेतृत्व)', 'Right Thumb (R1 — Self Leadership)', 'જમણો અંગૂઠો (R1)'),
+    },
+    {
+      value: 'L1',
+      label: L('बायाँ अंगूठा (L1 — सामाजिक नेतृत्व)', 'Left Thumb (L1 — Interpersonal)', 'ડાબો અંગૂઠો (L1)'),
+    },
+    {
+      value: 'HAND',
+      label: L('🖐️ पूरे हाथ / एकाधिक उंगलियाँ (Auto Multi-Scan)', '🖐️ Full Hand / Multiple Fingers (Auto Scan)', '🖐️ આખો હાથ / બધી આંગળીઓ'),
+    },
+    ...FINGERS.filter((f) => f.id !== 'R1' && f.id !== 'L1').map((f) => ({
+      value: f.id,
+      label: L(f.labelHi, f.labelEn, f.labelGu),
+    })),
+  ];
+
   return (
     <div className="space-y-4 pb-8">
-      {/* Header & Input */}
-      <div className="rounded-2xl border-2 border-[#8C6239]/50 bg-[#FFFDF8] p-4 space-y-3 shadow-xs">
+      {/* Hidden File Inputs */}
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={handleMainFileChange}
+        className="hidden"
+      />
+      <input
+        ref={galleryInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleMainFileChange}
+        className="hidden"
+      />
+      <input
+        ref={perFingerInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handlePerFingerFileChange}
+        className="hidden"
+      />
+
+      {/* Header & Fingerprint Photo Scanner */}
+      <div className="rounded-2xl border-2 border-[#8C6239]/50 bg-[#FFFDF8] p-4 space-y-3.5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#8C6239]/25 pb-2.5">
           <div>
             <h2 className="font-granth text-lg font-black text-[#4A0E0E] flex items-center gap-2">
               <Fingerprint className="w-5 h-5 text-[#B56A00]" />
-              <span>{L('DMIT फिंगरप्रिंट व मल्टीपल इंटेलिजेंस विश्लेषण', 'DMIT — 10-Finger Multiple Intelligence Profiler', 'DMIT ફિંગરપ્રિंट અને બુદ્ધિમત્તા વિશ્લેષણ')}</span>
+              <span>{L('DMIT फिंगरप्रिंट फोटो व मल्टीपल इंटेलिजेंस विश्लेषण', 'DMIT — Fingerprint Photo & Multiple Intelligence Profiler', 'DMIT ફિંગરપ્રિન્ટ ફોટો અને બુદ્ધિમત્તા વિશ્લેષણ')}</span>
             </h2>
             <p className="text-xs text-[#735133] mt-0.5">
-              {L('दोनों हाथों की १० उंगलियों के पैटर्न (चक्र/शंख लूप/आर्च) पर टैप करके मस्तिष्क संतुलन, VAK लर्निंग व करियर रिपोर्ट पाएं', 'Tap each of the 10 fingers to match Whorl / Loop / Arch patterns for Brain Balance, VAK Learning & 8 Intelligences', 'બંને હાથની ૧૦ આંગળીઓના પેટર્ન પસંદ કરીને મગજ સંતુલન, VAK અને કરિયર રિપોર્ટ મેળવો')}
+              {L(
+                'उंगली/अंगूठे का स्पष्ट फोटो अपलोड करें — ऐप स्वतः पैटर्न (चक्र/शंख लूप/आर्च) पहचानकर तुरंत DMIT उत्तर देगा',
+                'Upload a clear fingertip or hand photo — auto-detects Whorl/Loop/Arch ridges and gives instant DMIT guidance',
+                'આંગળી કે અંગૂઠાનો સ્પષ્ટ ફોટો અપલોડ કરો — એપ આપમેળે પેટર્ન ઓળખીને તરત જ DMIT ઉત્તર આપશે'
+              )}
             </p>
           </div>
           <button
@@ -180,28 +436,220 @@ export const DmitView: React.FC = () => {
           className="w-full px-3 py-2 rounded-xl border border-[#8C6239]/35 bg-[#FAF2E4] text-xs font-bold text-[#4A0E0E]"
         />
 
-        {/* 10-Finger Interactive Mapper */}
+        {/* Fingerprint Photo Upload Scanner Card */}
+        <div className="rounded-2xl border-2 border-[#B56A00]/55 bg-gradient-to-br from-[#FAF2E4] to-[#F3E4CA] p-3.5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-xs font-black text-[#4A0E0E] flex items-center gap-1.5">
+              <Camera className="w-4 h-4 text-[#B56A00] shrink-0" />
+              <span>{L('📸 उंगली / अंगूठे का फोटो अपलोड करके तुरंत उत्तर पाएं', '📸 Upload Finger / Thumb Photo for Instant Analysis', '📸 આંગળીનો ફોટો અપલોડ કરીને તરત ઉત્તર મેળવો')}</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div className="sm:col-span-5">
+              <label className="block text-[11px] font-bold text-[#5C3A21] mb-1">
+                {L('कौन-सी उंगली स्कैन करनी है:', 'Select Finger to Scan:', 'કઈ આંગળી સ્કેન કરવી છે:')}
+              </label>
+              <ParchmentSelect
+                value={scanTarget}
+                onChange={setScanTarget}
+                title={L('उंगली चुनें', 'Select Finger', 'આંગળી પસંદ કરો')}
+                options={targetOptions}
+              />
+            </div>
+
+            <div className="sm:col-span-7 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={isScanning}
+                onClick={() => cameraInputRef.current?.click()}
+                className="min-h-[42px] px-3 py-2 rounded-xl bg-[#6E1409] hover:bg-[#520D05] text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-60 transition"
+              >
+                {isScanning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
+                <span>{L('कैमरा से लें', 'Take Photo', 'કેમેરાથી લો')}</span>
+              </button>
+              <button
+                type="button"
+                disabled={isScanning}
+                onClick={() => galleryInputRef.current?.click()}
+                className="min-h-[42px] px-3 py-2 rounded-xl bg-[#5C3A21] hover:bg-[#462B17] text-[#FAF2E4] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-60 transition"
+              >
+                {isScanning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                <span>{L('गैलरी से चुनें', 'Upload Photo', 'ગેલેરીમાંથી લો')}</span>
+              </button>
+            </div>
+          </div>
+
+          <p className="text-[11px] text-[#735133] leading-snug">
+            {L(
+              'टिप: उंगली के ऊपरी पोर (Fingertip) को अच्छी रोशनी में पास से फोकस करके फोटो लें — चक्र, शंख लूप व आर्च रेखाएँ स्पष्ट दिखेंगी।',
+              'Tip: Capture a well-lit close-up of the fingertip pad so ridge lines (Whorl, Loop, or Arch) are clearly visible.',
+              'ટિપ: સારા પ્રકાશમાં આંગળીના ટેરવાનો નજીકથી સ્પષ્ટ ફોટો લો જેથી રેખાઓ સ્પષ્ટ દેખાય.'
+            )}
+          </p>
+
+          {/* Scanning Progress */}
+          {isScanning && (
+            <div className="p-3 rounded-xl bg-[#FFFDF8] border border-[#B56A00]/40 flex items-center gap-2.5 text-xs font-bold text-[#5C3A21]">
+              <Loader2 className="w-4 h-4 animate-spin text-[#B56A00] shrink-0" />
+              <span>
+                {L(
+                  'फिंगरप्रिंट रेखाओं (चक्र / शंख लूप / आर्च) का विश्लेषण व उत्तर तैयार हो रहा है...',
+                  'Analyzing fingerprint ridges (Whorl / Loop / Arch) and preparing your DMIT answer...',
+                  'ફિંગરપ્રિન્ટ રેખાઓનું વિશ્લેષણ અને ઉત્તર તૈયાર થઈ રહ્યું છે...'
+                )}
+              </span>
+            </div>
+          )}
+
+          {/* Error Banner */}
+          {scanError && !isScanning && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-300 text-xs font-bold text-rose-900 flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <span>{scanError}</span>
+            </div>
+          )}
+
+          {/* AI Photo Analysis Answer Card */}
+          {scanResult && !isScanning && (
+            <div
+              className={`p-3.5 rounded-xl border-2 space-y-2.5 ${
+                scanResult.isFingerprintClear
+                  ? 'bg-[#FFFDF8] border-emerald-500/60'
+                  : 'bg-amber-50 border-amber-400'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <img
+                    src={scanResult.photoPreview}
+                    alt="Scanned fingerprint"
+                    className="w-14 h-14 rounded-xl object-cover border-2 border-[#B56A00] shrink-0 bg-white"
+                  />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {scanResult.isFingerprintClear ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      ) : (
+                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                      )}
+                      <span className="text-xs font-black text-[#4A0E0E]">
+                        {scanResult.targetLabel}
+                      </span>
+                    </div>
+                    {scanResult.isFingerprintClear && (
+                      <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                        <span className="px-2 py-0.5 rounded-md bg-[#6E1409] text-white text-[11px] font-black">
+                          {patternLabel(scanResult.detectedPattern)}
+                        </span>
+                        <span className="text-[11px] font-bold text-emerald-800">
+                          {L('विश्वसनीयता:', 'Match:', 'ચોકસાઈ:')} {scanResult.confidence}%
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setScanResult(null)}
+                  className="p-1.5 rounded-lg text-[#8C6239] hover:bg-[#FAF2E4] cursor-pointer shrink-0"
+                  aria-label="Clear scan result"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+
+              {scanResult.ridgeObservation && (
+                <div className="p-2.5 rounded-lg bg-[#FAF2E4] border border-[#8C6239]/25 text-xs text-[#3E2714]">
+                  <strong className="text-[#5C3A21]">{L('रेखा अवलोकन:', 'Ridge Observation:', 'રેખા અવલોકન:')} </strong>
+                  <span>{scanResult.ridgeObservation}</span>
+                </div>
+              )}
+
+              {scanResult.personalityAnswer && (
+                <div className="p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200 text-xs text-[#2C180C] leading-relaxed">
+                  <strong className="text-emerald-950 block mb-0.5">
+                    ✨ {L('फिंगरप्रिंट विश्लेषण उत्तर (व्यक्तित्व व स्वभाव):', 'Fingerprint Analysis Answer (Personality & Strength):', 'ફિંગરપ્રિન્ટ વિશ્લેષણ ઉત્તર:')}
+                  </strong>
+                  <span>{scanResult.personalityAnswer}</span>
+                </div>
+              )}
+
+              {scanResult.isFingerprintClear && (scanResult.learningAdvice || scanResult.careerAnswer) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  {scanResult.learningAdvice && (
+                    <div className="p-2.5 rounded-lg bg-[#FAF2E4] border border-[#8C6239]/25 text-[#3E2714]">
+                      <strong className="text-[#6E1409] block mb-0.5">
+                        📘 {L('सीखने की विधि:', 'Learning Style Tip:', 'શીખવાની રીત:')}
+                      </strong>
+                      <span>{scanResult.learningAdvice}</span>
+                    </div>
+                  )}
+                  {scanResult.careerAnswer && (
+                    <div className="p-2.5 rounded-lg bg-[#FAF2E4] border border-[#8C6239]/25 text-[#3E2714]">
+                      <strong className="text-[#6E1409] block mb-0.5">
+                        🎯 {L('करियर व कार्यक्षेत्र संकेत:', 'Career Direction:', 'કરિયર સંકેત:')}
+                      </strong>
+                      <span>{scanResult.careerAnswer}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* 10-Finger Interactive Mapper (Photo Upload + Manual Tap Fallback) */}
         <div className="space-y-2">
           <div className="text-[11px] font-black text-[#5C3A21]">
-            {L('किसी भी उंगली पर टैप करके पैटर्न बदलें (चक्र → शंख लूप → विपरीत लूप → सीप/आर्च):', 'Tap any finger to cycle pattern (Whorl → Ulnar Loop → Radial Loop → Arch):', 'કોઈપણ આંગળી પર ટેપ કરીને પેટર્ન બદલો:')}
+            {L(
+              'सभी १० उंगलियाँ — हर कार्ड पर 📷 से उस उंगली का फोटो अपलोड करें या टैप करके पैटर्न बदलें:',
+              'All 10 Fingers — tap 📷 on any finger to scan its photo, or tap the card to cycle pattern manually:',
+              'બધી ૧૦ આંગળીઓ — 📷 થી ફોટો અપલોડ કરો અથવા કાર્ડ પર ટેપ કરીને પેટર્ન બદલો:'
+            )}
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
             {FINGERS.map((f) => {
               const pat = patterns[f.id];
+              const thumb = fingerPhotos[f.id];
               return (
-                <button
+                <div
                   key={f.id}
-                  type="button"
                   onClick={() => cyclePattern(f.id)}
-                  className="p-2.5 rounded-xl border text-center transition cursor-pointer flex flex-col items-center gap-1 bg-[#FAF2E4] hover:border-[#B56A00]"
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      cyclePattern(f.id);
+                    }
+                  }}
+                  className="p-2.5 rounded-xl border text-center transition cursor-pointer flex flex-col items-center gap-1.5 bg-[#FAF2E4] hover:border-[#B56A00] relative"
                   style={{
-                    borderColor: pat === 'whorl' ? '#6E1409' : 'rgba(140,98,57,0.35)',
+                    borderColor: thumb ? '#15803D' : pat === 'whorl' ? '#6E1409' : 'rgba(140,98,57,0.35)',
                   }}
                 >
                   <span className="text-[10px] font-black text-[#8C6239]">{L(f.labelHi, f.labelEn, f.labelGu)}</span>
-                  <span className="text-[#6E1409]"><PatternIcon pattern={pat} /></span>
+                  {thumb ? (
+                    <img
+                      src={thumb}
+                      alt={f.id}
+                      className="w-9 h-9 rounded-lg object-cover border border-emerald-600 shadow-2xs"
+                    />
+                  ) : (
+                    <span className="text-[#6E1409]"><PatternIcon pattern={pat} /></span>
+                  )}
                   <span className="text-[11px] font-black text-[#4A0E0E]">{patternLabel(pat)}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={(e) => triggerPerFingerUpload(f.id, e)}
+                    disabled={isScanning}
+                    className="mt-0.5 px-2 py-1 rounded-lg bg-[#FFFDF8] border border-[#8C6239]/35 hover:border-[#B56A00] text-[10px] font-bold text-[#5C3A21] flex items-center gap-1 cursor-pointer"
+                  >
+                    <Camera className="w-3 h-3 text-[#B56A00]" />
+                    <span>{thumb ? L('पुनः फोटो', 'Rescan', 'ફરી ફોટો') : L('फोटो स्कैन', 'Scan', 'ફોટો')}</span>
+                  </button>
+                </div>
               );
             })}
           </div>

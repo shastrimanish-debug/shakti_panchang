@@ -39,6 +39,7 @@ import {
   Sparkles,
   Loader2,
 } from 'lucide-react';
+import { ParchmentSelect } from './ParchmentSelect';
 
 interface ClientReportStudioViewProps {
   activeKundali?: KundaliData | null;
@@ -460,25 +461,36 @@ export const ClientReportStudioView: React.FC<ClientReportStudioViewProps> = ({
             <label className="block text-xs font-bold text-[#5C3A21] mb-1">
               {L('जातक कुण्डली चुनें (Auto-Fill Source)', 'Select Kundali Profile', 'કુંડળી પ્રોફાઇલ પસંદ કરો')}
             </label>
-            <select
+            <ParchmentSelect
               value={selectedProfileId}
-              onChange={(e) => handleProfileChange(e.target.value)}
-              className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/40 text-xs font-bold text-[#2C180C]"
-            >
-              {activeKundali && (
-                <option value="__active__">
-                  {L(`सक्रिय कुण्डली: ${activeKundali.name}`, `Active Chart: ${activeKundali.name}`, `સક્રિય કુંડળી: ${activeKundali.name}`)}
-                </option>
-              )}
-              {savedProfiles.map((p, idx) => (
-                <option key={`${p.name}_${idx}`} value={p.name}>
-                  {p.name} ({formatDateStr(p.birthDate)})
-                </option>
-              ))}
-              <option value="__custom__">
-                {L('खाली कस्टम क्लाइंट रिपोर्ट', 'Blank Custom Client Report', 'ખાલી કસ્ટમ રિપોર્ટ')}
-              </option>
-            </select>
+              onChange={(val) => handleProfileChange(val)}
+              title={L('जातक कुण्डली चुनें', 'Select Kundali Profile', 'કુંડળી પ્રોફાઇલ પસંદ કરો')}
+              options={[
+                ...(activeKundali
+                  ? [
+                      {
+                        value: '__active__',
+                        label: L(
+                          `सक्रिय कुण्डली: ${activeKundali.name}`,
+                          `Active Chart: ${activeKundali.name}`,
+                          `સક્રિય કુંડળી: ${activeKundali.name}`
+                        ),
+                        sublabel: `${formatDateStr(activeKundali.birthDate)} · ${activeKundali.birthPlace || ''}`,
+                      },
+                    ]
+                  : []),
+                ...savedProfiles.map((p) => ({
+                  value: p.name,
+                  label: `${p.name} (${formatDateStr(p.birthDate)})`,
+                  sublabel: p.birthPlace || undefined,
+                })),
+                {
+                  value: '__custom__',
+                  label: L('खाली कस्टम क्लाइंट रिपोर्ट', 'Blank Custom Client Report', 'ખાલી કસ્ટમ રિપોર્ટ'),
+                  sublabel: L('मैन्युअल रूप से क्लाइंट विवरण लिखें', 'Enter client details manually', 'વિગત જાતે લખો'),
+                },
+              ]}
+            />
           </div>
 
           <div className="md:col-span-3">
