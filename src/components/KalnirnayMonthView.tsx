@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { getKalnirnayMonthData, KalnirnayDayData } from '../services/kalnirnay';
 import { SavedLocation } from '../types';
+import { ParchmentSelect } from './ParchmentSelect';
 import {
   Calendar,
   ChevronLeft,
@@ -262,32 +263,36 @@ export const KalnirnayMonthView: React.FC<KalnirnayMonthViewProps> = ({
 
         {/* Dropdowns for Year & Month Jump */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[#8C6239]/20">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <label className="text-xs font-bold text-[#5C3A21]">{language === 'gu' ? 'માસ:' : language === 'en' ? 'Month:' : 'माह:'}</label>
-            <select
-              value={selectedMonth}
-              onChange={(e) => setSelectedMonth(Number(e.target.value))}
-              className="bg-[#F4E8D1] border border-[#8C6239]/40 text-[#5C3A21] text-xs font-bold rounded-lg px-2.5 py-1.5 focus:ring-1 focus:ring-[#B56A00] outline-hidden cursor-pointer"
-            >
-              {localizedMonthOptions.map((mName, idx) => (
-                <option key={idx} value={idx}>
-                  {mName}
-                </option>
-              ))}
-            </select>
+            <div className="w-[120px]">
+              <ParchmentSelect
+                value={String(selectedMonth)}
+                onChange={(val) => setSelectedMonth(Number(val))}
+                title={language === 'gu' ? 'માસ પસંદ કરો' : language === 'en' ? 'Select Month' : 'माह चुनें'}
+                compact
+                className="bg-[#F4E8D1] border-[#8C6239]/40 text-[#5C3A21] rounded-lg"
+                options={localizedMonthOptions.map((mName, idx) => ({
+                  value: String(idx),
+                  label: mName,
+                }))}
+              />
+            </div>
 
             <label className="text-xs font-bold text-[#5C3A21] ml-1">{language === 'gu' ? 'વર્ષ:' : language === 'en' ? 'Year:' : 'वर्ष:'}</label>
-            <select
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="bg-[#F4E8D1] border border-[#8C6239]/40 text-[#5C3A21] text-xs font-bold rounded-lg px-2.5 py-1.5 focus:ring-1 focus:ring-[#B56A00] outline-hidden cursor-pointer"
-            >
-              {yearOptions.map((y) => (
-                <option key={y} value={y}>
-                  {y} {language === 'en' ? 'CE' : 'ई.'}
-                </option>
-              ))}
-            </select>
+            <div className="w-[105px]">
+              <ParchmentSelect
+                value={String(selectedYear)}
+                onChange={(val) => setSelectedYear(Number(val))}
+                title={language === 'gu' ? 'વર્ષ પસંદ કરો' : language === 'en' ? 'Select Year' : 'वर्ष चुनें'}
+                compact
+                className="bg-[#F4E8D1] border-[#8C6239]/40 text-[#5C3A21] rounded-lg"
+                options={yearOptions.map((y) => ({
+                  value: String(y),
+                  label: `${y} ${language === 'en' ? 'CE' : 'ई.'}`,
+                }))}
+              />
+            </div>
           </div>
 
           {/* Filter Pills */}

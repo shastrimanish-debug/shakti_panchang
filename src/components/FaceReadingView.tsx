@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import { ParchmentSelect } from "./ParchmentSelect";
 import {
   Camera,
   Upload,
@@ -832,15 +833,20 @@ export const FaceReadingView: React.FC<{
             </div>
 
             {/* Age Category */}
-            <select
-              value={ageGroup}
-              onChange={(e) => setAgeGroup(e.target.value as any)}
-              className="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-300 font-bold text-[11px] text-amber-900 outline-none"
-            >
-              <option value="young">{L("आयु: 18 - 30 वर्ष", "Age: 18 - 30 yrs", "ઉંમર: ૧૮ - ૩૦ વર્ષ")}</option>
-              <option value="adult">{L("आयु: 30 - 50 वर्ष", "Age: 30 - 50 yrs", "ઉંમર: ૩૦ - ૫૦ વર્ષ")}</option>
-              <option value="senior">{L("आयु: 50+ वर्ष", "Age: 50+ yrs", "ઉંમર: ૫૦+ વર્ષ")}</option>
-            </select>
+            <div className="min-w-[138px]">
+              <ParchmentSelect
+                value={ageGroup}
+                onChange={(val) => setAgeGroup(val as any)}
+                title={L("आयु वर्ग चुनें", "Select Age Group", "ઉંમર વર્ગ પસંદ કરો")}
+                compact
+                className="bg-amber-50 border-amber-300 text-amber-900 rounded-lg text-[11px]"
+                options={[
+                  { value: "young", label: L("आयु: 18 - 30 वर्ष", "Age: 18 - 30 yrs", "ઉંમર: ૧૮ - ૩૦ વર્ષ") },
+                  { value: "adult", label: L("आयु: 30 - 50 वर्ष", "Age: 30 - 50 yrs", "ઉંમર: ૩૦ - ૫૦ વર્ષ") },
+                  { value: "senior", label: L("आयु: 50+ वर्ष", "Age: 50+ yrs", "ઉંમર: ૫૦+ વર્ષ") },
+                ]}
+              />
+            </div>
           </div>
         </div>
 

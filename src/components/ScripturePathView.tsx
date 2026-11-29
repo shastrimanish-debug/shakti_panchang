@@ -16,6 +16,7 @@ import {
 import { prefetchUmaSpeech, speakUma, stopUmaSpeech, unlockUmaSpeech } from "../lib/umaSpeech";
 import { openWhatsAppShare } from "../services/umaConsultationPdf";
 import { ShlokaPosterModal, ShlokaPosterData } from "./ShlokaPosterModal";
+import { ParchmentSelect } from "./ParchmentSelect";
 import { useLanguage } from "../i18n";
 
 export type PathVerse = { n: number; kind?: string; text: string; meaning?: string };
@@ -309,18 +310,25 @@ export function ScripturePathView({ title, verses }: { title: string; verses: Pa
           </div>
 
           {dohaMilestones.length > 0 && (
-            <select
-              value={selectedDohaJump}
-              onChange={(e) => handleJumpToVerse(parseInt(e.target.value, 10))}
-              className="text-xs py-1 px-2 rounded-lg border border-amber-300 bg-white text-[#5C3A21] font-bold focus:outline-none cursor-pointer max-w-[130px]"
-            >
-              <option value="">{L("जाएं (दोहा)...", "Jump (Doha)...", "જાઓ (દોહા)...")}</option>
-              {dohaMilestones.map((m) => (
-                <option key={m.index} value={m.index}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
+            <div className="w-[140px] shrink-0">
+              <ParchmentSelect
+                value={String(selectedDohaJump)}
+                onChange={(val) => {
+                  if (val !== "") handleJumpToVerse(parseInt(val, 10));
+                }}
+                placeholder={L("जाएं (दोहा)...", "Jump (Doha)...", "જાઓ (દોહા)...")}
+                title={L("दोहा चुनें", "Jump to Doha", "દોહા પસંદ કરો")}
+                compact
+                className="bg-white border-amber-300 text-[#5C3A21] rounded-lg"
+                options={[
+                  { value: "", label: L("जाएं (दोहा)...", "Jump (Doha)...", "જાઓ (દોહા)...") },
+                  ...dohaMilestones.map((m) => ({
+                    value: String(m.index),
+                    label: m.label,
+                  })),
+                ]}
+              />
+            </div>
           )}
         </div>
 

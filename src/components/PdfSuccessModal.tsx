@@ -13,7 +13,6 @@ import {
   BookOpen,
   Send,
 } from 'lucide-react';
-import { ZeroScrollPager } from './ZeroScrollPager';
 import { useLanguage } from '../i18n';
 
 function pickL<T>(lang: string, hi: T, en: T, gu: T): T {
@@ -130,8 +129,8 @@ export const PdfSuccessModal: React.FC<PdfSuccessModalProps> = ({ info, onClose 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-200">
       <div
-        className={`bg-[#FAF2E4] border-2 border-[#8C6239] rounded-2xl shadow-2xl overflow-hidden text-[#5C3A21] flex flex-col transition-all duration-300 ${
-          viewMode === 'reader' ? 'max-w-4xl w-full h-[90vh]' : 'max-w-xl w-full'
+        className={`bg-[#FAF2E4] border-2 border-[#8C6239] rounded-2xl shadow-2xl overflow-hidden text-[#5C3A21] flex flex-col max-h-[92dvh] transition-all duration-300 ${
+          viewMode === 'reader' ? 'max-w-4xl w-full h-[90dvh]' : 'max-w-xl w-full'
         }`}
       >
         {/* Header */}
@@ -224,7 +223,10 @@ export const PdfSuccessModal: React.FC<PdfSuccessModalProps> = ({ info, onClose 
           </div>
         ) : (
           /* Download & Location Guide Mode */
-          <ZeroScrollPager className="flex-1 min-h-0 overflow-hidden" contentClassName="p-4 sm:p-5 space-y-4">
+          <div
+            className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4"
+            data-swipe-ignore="true"
+          >
             {downloadSuccessMsg && (
               <div className="p-3 bg-emerald-100 border border-emerald-400 text-emerald-950 rounded-xl text-xs font-bold animate-in fade-in flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
@@ -354,7 +356,7 @@ export const PdfSuccessModal: React.FC<PdfSuccessModalProps> = ({ info, onClose 
                 {pickL(language, 'सम्पन्न (बंद करें)', 'Done (Close)', 'પૂર્ણ (બંધ કરો)')}
               </button>
             </div>
-          </ZeroScrollPager>
+          </div>
         )}
       </div>
     </div>

@@ -7,6 +7,7 @@ import {
 } from '../data/vastuData';
 import { Vastu501Panel } from './Vastu501Panel';
 import { VastuCompass } from './VastuCompass';
+import { ParchmentSelect } from './ParchmentSelect';
 import {
   Compass,
   Home,
@@ -557,16 +558,18 @@ export const VastuView: React.FC<{
                   <label className="block text-xs font-bold text-[#8C6239] mb-1">
                     १. कमरा या स्थान चुनें:
                   </label>
-                  <select
+                  <ParchmentSelect
                     value={selectedRoomCheck}
-                    onChange={(e) => setSelectedRoomCheck(e.target.value)}
-                    className="w-full p-2 rounded-xl border border-amber-300 bg-amber-50/50 text-xs font-bold text-[#5C3A21] focus:outline-none"
-                  >
-                    <option value="main_door">मुख्य द्वार (Main Door)</option>
-                    <option value="kitchen">रसोईघर (Kitchen)</option>
-                    <option value="pooja_room">पूजा घर (Pooja Room)</option>
-                    <option value="master_bedroom">मास्टर बेडरूम (Bedroom)</option>
-                  </select>
+                    onChange={(val) => setSelectedRoomCheck(val)}
+                    title="कमरा या स्थान चुनें"
+                    className="border-amber-300 bg-amber-50/70 text-[#5C3A21]"
+                    options={[
+                      { value: 'main_door', label: 'मुख्य द्वार (Main Door)' },
+                      { value: 'kitchen', label: 'रसोईघर (Kitchen)' },
+                      { value: 'pooja_room', label: 'पूजा घर (Pooja Room)' },
+                      { value: 'master_bedroom', label: 'मास्टर बेडरूम (Bedroom)' },
+                    ]}
+                  />
                 </div>
 
                 {/* Select Direction */}
@@ -574,20 +577,22 @@ export const VastuView: React.FC<{
                   <label className="block text-xs font-bold text-[#8C6239] mb-1">
                     २. यह किस दिशा में स्थित है?
                   </label>
-                  <select
+                  <ParchmentSelect
                     value={selectedDirCheck}
-                    onChange={(e) => setSelectedDirCheck(e.target.value)}
-                    className="w-full p-2 rounded-xl border border-amber-300 bg-amber-50/50 text-xs font-bold text-[#5C3A21] focus:outline-none"
-                  >
-                    <option value="ishan">ईशान कोण (North-East / उत्तर-पूर्व)</option>
-                    <option value="poorva">पूर्व दिशा (East)</option>
-                    <option value="aagneya">आग्नेय कोण (South-East / दक्षिण-पूर्व)</option>
-                    <option value="dakshin">दक्षिण दिशा (South)</option>
-                    <option value="nairutya">नैऋत्य कोण (South-West / दक्षिण-पश्चिम)</option>
-                    <option value="pashchim">पश्चिम दिशा (West)</option>
-                    <option value="vayavya">वायव्य कोण (North-West / उत्तर-पश्चिम)</option>
-                    <option value="uttar">उत्तर दिशा (North)</option>
-                  </select>
+                    onChange={(val) => setSelectedDirCheck(val)}
+                    title="दिशा चुनें"
+                    className="border-amber-300 bg-amber-50/70 text-[#5C3A21]"
+                    options={[
+                      { value: 'ishan', label: 'ईशान कोण (North-East / उत्तर-पूर्व)' },
+                      { value: 'poorva', label: 'पूर्व दिशा (East)' },
+                      { value: 'aagneya', label: 'आग्नेय कोण (South-East / दक्षिण-पूर्व)' },
+                      { value: 'dakshin', label: 'दक्षिण दिशा (South)' },
+                      { value: 'nairutya', label: 'नैऋत्य कोण (South-West / दक्षिण-पश्चिम)' },
+                      { value: 'pashchim', label: 'पश्चिम दिशा (West)' },
+                      { value: 'vayavya', label: 'वायव्य कोण (North-West / उत्तर-पश्चिम)' },
+                      { value: 'uttar', label: 'उत्तर दिशा (North)' },
+                    ]}
+                  />
                 </div>
               </div>
 

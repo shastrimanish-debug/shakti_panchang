@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { ParchmentSelect } from './ParchmentSelect';
 import {
   X,
   BookOpen,
@@ -399,19 +400,24 @@ export const TithiNirnayaModal: React.FC<TithiNirnayaModalProps> = ({
                   </div>
 
                   {/* Festival Filter */}
-                  <select
-                    value={selectedFestivalFilter}
-                    onChange={(e) => setSelectedFestivalFilter(e.target.value)}
-                    className="text-xs font-bold px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-950 focus:outline-none"
-                  >
-                    <option value="all">{lang === 'en' ? 'All Festivals' : lang === 'gu' ? 'તમામ પર્વો' : 'समस्त महापर्व'}</option>
-                    <option value="dhanteras">{lang === 'en' ? 'Dhanteras' : lang === 'gu' ? 'ધનતેરસ' : 'धनतेरस (Dhanteras)'}</option>
-                    <option value="narak-chaturdashi">{lang === 'en' ? 'Narak Chaturdashi / Roop Chaudas' : lang === 'gu' ? 'રૂપ ચૌદશ / કાળી ચૌદશ' : 'नरक चतुर्दशी (रूप चौदस)'}</option>
-                    <option value="diwali">{lang === 'en' ? 'Diwali (Lakshmi Puja)' : lang === 'gu' ? 'દિવાળી (મહાલક્ષ્મી પૂજન)' : 'दीपावली (Diwali)'}</option>
-                    <option value="shivratri">{lang === 'en' ? 'Maha Shivratri' : lang === 'gu' ? 'મહાશિવરાત્રિ' : 'महाशिवरात्रि (Maha Shivratri)'}</option>
-                    <option value="janmashtami">{lang === 'en' ? 'Krishna Janmashtami' : lang === 'gu' ? 'શ્રીકૃષ્ણ જન્માષ્ટમી' : 'श्री कृष्ण जन्माष्टमी'}</option>
-                    <option value="rakshabandhan">{lang === 'en' ? 'Raksha Bandhan' : lang === 'gu' ? 'રક્ષાબંધન' : 'रक्षाबंधन'}</option>
-                  </select>
+                  <div className="min-w-[155px]">
+                    <ParchmentSelect
+                      value={selectedFestivalFilter}
+                      onChange={(val) => setSelectedFestivalFilter(val)}
+                      title={lang === 'en' ? 'Filter Festival' : lang === 'gu' ? 'પર્વ પસંદ કરો' : 'महापर्व चुनें'}
+                      compact
+                      className="bg-amber-50 border-amber-300 text-amber-950 rounded-lg"
+                      options={[
+                        { value: 'all', label: lang === 'en' ? 'All Festivals' : lang === 'gu' ? 'તમામ પર્વો' : 'समस्त महापर्व' },
+                        { value: 'dhanteras', label: lang === 'en' ? 'Dhanteras' : lang === 'gu' ? 'ધનતેરસ' : 'धनतेरस (Dhanteras)' },
+                        { value: 'narak-chaturdashi', label: lang === 'en' ? 'Narak Chaturdashi / Roop Chaudas' : lang === 'gu' ? 'રૂપ ચૌદશ / કાળી ચૌદશ' : 'नरक चतुर्दशी (रूप चौदस)' },
+                        { value: 'diwali', label: lang === 'en' ? 'Diwali (Lakshmi Puja)' : lang === 'gu' ? 'દિવાળી (મહાલક્ષ્મી પૂજન)' : 'दीपावली (Diwali)' },
+                        { value: 'shivratri', label: lang === 'en' ? 'Maha Shivratri' : lang === 'gu' ? 'મહાશિવરાત્રિ' : 'महाशिवरात्रि (Maha Shivratri)' },
+                        { value: 'janmashtami', label: lang === 'en' ? 'Krishna Janmashtami' : lang === 'gu' ? 'શ્રીકૃષ્ણ જન્માષ્ટમી' : 'श्री कृष्ण जन्माष्टमी' },
+                        { value: 'rakshabandhan', label: lang === 'en' ? 'Raksha Bandhan' : lang === 'gu' ? 'રક્ષાબંધન' : 'रक्षाबंधन' },
+                      ]}
+                    />
+                  </div>
                 </div>
 
                 {/* Search */}

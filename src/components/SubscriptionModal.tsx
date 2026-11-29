@@ -11,7 +11,6 @@ import {
   Users,
 } from "lucide-react";
 import { useLicense } from "@/lib/license-client";
-import { ZeroScrollPager } from './ZeroScrollPager';
 import { useLanguage } from '../i18n';
 
 function pickL<T>(lang: string, hi: T, en: T, gu: T): T {
@@ -194,7 +193,10 @@ export function SubscriptionModal({ isOpen, onClose, reason, locked }: Subscript
         </div>
 
         {/* Content */}
-        <ZeroScrollPager className="flex-1 min-h-0 bg-[#FAF2E4] overflow-hidden" contentClassName="p-4 sm:p-5 space-y-3.5">
+        <div
+          className="flex-1 min-h-0 bg-[#FAF2E4] overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-3.5"
+          data-swipe-ignore="true"
+        >
           {/* Reason Notification Banner */}
           {reason && (
             <div className="p-2.5 bg-amber-100 border border-[#B56A00]/50 rounded-xl text-xs text-[#3E2714] flex items-center gap-2 font-bold shadow-2xs">
@@ -477,7 +479,7 @@ export function SubscriptionModal({ isOpen, onClose, reason, locked }: Subscript
               </div>
             </>
           )}
-        </ZeroScrollPager>
+        </div>
       </div>
     </div>
   );

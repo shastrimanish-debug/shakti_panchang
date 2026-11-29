@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { KundaliData } from '../types';
+import { ParchmentSelect } from './ParchmentSelect';
 import {
   calculateMulank,
   calculateBhagyank,
@@ -331,32 +332,32 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({
           <div className="col-span-12 sm:col-span-6 grid grid-cols-3 gap-1.5">
             <div>
               <label className="block text-[9px] font-bold text-[#8C6239] leading-none mb-0.5">{pickL('दिन:', 'Day:', 'દિવસ:')}</label>
-              <select
-                value={inputDay}
-                onChange={(e) => setInputDay(parseInt(e.target.value, 10))}
-                className="w-full px-1.5 py-1 rounded-lg border border-amber-300 bg-white font-bold text-[#5C3A21] focus:outline-none text-[11px]"
-              >
-                {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
+              <ParchmentSelect
+                value={String(inputDay)}
+                onChange={(val) => setInputDay(parseInt(val, 10))}
+                title={pickL('जन्म दिन चुनें', 'Select Birth Day', 'જન્મ દિવસ પસંદ કરો')}
+                compact
+                className="bg-white border-amber-300 text-[#5C3A21] rounded-lg text-[11px]"
+                options={Array.from({ length: 31 }, (_, i) => i + 1).map((d) => ({
+                  value: String(d),
+                  label: String(d),
+                }))}
+              />
             </div>
 
             <div>
               <label className="block text-[9px] font-bold text-[#8C6239] leading-none mb-0.5">{pickL('माह:', 'Month:', 'માસ:')}</label>
-              <select
-                value={inputMonth}
-                onChange={(e) => setInputMonth(parseInt(e.target.value, 10))}
-                className="w-full px-1.5 py-1 rounded-lg border border-amber-300 bg-white font-bold text-[#5C3A21] focus:outline-none text-[11px]"
-              >
-                {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
+              <ParchmentSelect
+                value={String(inputMonth)}
+                onChange={(val) => setInputMonth(parseInt(val, 10))}
+                title={pickL('जन्म माह चुनें', 'Select Birth Month', 'જન્મ માસ પસંદ કરો')}
+                compact
+                className="bg-white border-amber-300 text-[#5C3A21] rounded-lg text-[11px]"
+                options={Array.from({ length: 12 }, (_, i) => i + 1).map((m) => ({
+                  value: String(m),
+                  label: String(m),
+                }))}
+              />
             </div>
 
             <div>

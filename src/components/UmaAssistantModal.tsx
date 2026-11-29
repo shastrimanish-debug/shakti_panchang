@@ -17,6 +17,7 @@ import {
 } from '../services/umaConsultationPdf';
 import { PdfSuccessModal, PdfSuccessInfo } from './PdfSuccessModal';
 import { UpayParchiModal } from './UpayParchiModal';
+import { ParchmentSelect } from './ParchmentSelect';
 import { calculateKundali } from '../services/kundali';
 import { searchGlobalCities } from '../services/globalCities';
 import { useLanguage } from '../i18n';
@@ -397,6 +398,13 @@ export const UmaAssistantModal: React.FC<UmaAssistantModalProps> = ({
   const [autoSpeak, setAutoSpeak] = useState(isAudioEnabled);
   const [playingVoiceId, setPlayingVoiceId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [umaNotice, setUmaNotice] = useState<string | null>(null);
+  const showUmaNotice = (msg: string) => {
+    setUmaNotice(msg);
+    setTimeout(() => {
+      setUmaNotice((prev) => (prev === msg ? null : prev));
+    }, 4500);
+  };
   const [isExpanded, setIsExpanded] = useState(false);
 
   // PDF generation, Upay Parchi, and WhatsApp Bot states
@@ -554,7 +562,7 @@ export const UmaAssistantModal: React.FC<UmaAssistantModalProps> = ({
       } catch {
         setIsListening(false);
         setVoiceTranscript('');
-        alert(pickL(cLang, 'माइक्रोफोन की अनुमति दें, फिर दोबारा माइक दबाकर बोलें।', 'Please grant microphone permission, then tap the mic to speak.', 'કૃપા કરીને માઇક્રોફોનની પરવાનગી આપો અને ફરીથી માઇક દબાવીને બોલો.'));
+        showUmaNotice(pickL(cLang, 'माइक्रोफोन की अनुमति दें, फिर दोबारा माइक दबाकर बोलें।', 'Please grant microphone permission, then tap the mic to speak.', 'કૃપા કરીને માઇક્રોફોનની પરવાનગી આપો અને ફરીથી માઇક દબાવીને બોલો.'));
       }
       return;
     }
@@ -571,7 +579,7 @@ export const UmaAssistantModal: React.FC<UmaAssistantModalProps> = ({
     const SpeechRecognition =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert(pickL(cLang, 'माइक्रोफोन (Voice Typing): कृपया अपने कीबोर्ड (Gboard) पर दिए गए माइक 🎤 आइकॉन को दबाकर बोलकर टाइप करें।', 'Voice Typing: Please use the mic 🎤 icon on your keyboard to dictate.', 'વૉઇસ ટાઇપિંગ: કૃપા કરીને તમારા કીબોર્ડ પરના માઇક 🎤 આઇકનથી બોલીને ટાઇપ કરો.'));
+      showUmaNotice(pickL(cLang, 'माइक्रोफोन (Voice Typing): कृपया अपने कीबोर्ड (Gboard) पर दिए गए माइक 🎤 आइकॉन को दबाकर बोलकर टाइप करें।', 'Voice Typing: Please use the mic 🎤 icon on your keyboard to dictate.', 'વૉઇસ ટાઇપિંગ: કૃપા કરીને તમારા કીબોર્ડ પરના માઇક 🎤 આઇકનથી બોલીને ટાઇપ કરો.'));
       const inputEl = document.getElementById('uma-query-input') as HTMLInputElement;
       if (inputEl) inputEl.focus();
       return;
@@ -680,7 +688,7 @@ export const UmaAssistantModal: React.FC<UmaAssistantModalProps> = ({
       });
     } catch (err) {
       console.error('Error generating Consultation PDF:', err);
-      alert(pickL(cLang, 'PDF तैयार करने में त्रुटि आई। कृपया पुनः प्रयास करें।', 'Error generating PDF. Please try again.', 'PDF બનાવવામાં ભૂલ આવી. કૃપા કરીને ફરી પ્રયાસ કરો.'));
+      showUmaNotice(pickL(cLang, 'PDF तैयार करने में त्रुटि आई। कृपया पुनः प्रयास करें।', 'Error generating PDF. Please try again.', 'PDF બનાવવામાં ભૂલ આવી. કૃપા કરીને ફરી પ્રયાસ કરો.'));
     } finally {
       setIsGeneratingPdf(false);
     }
@@ -806,7 +814,7 @@ export const UmaAssistantModal: React.FC<UmaAssistantModalProps> = ({
       }
     } catch (err) {
       console.error('Failed to create quick kundali:', err);
-      alert(pickL(cLang, 'कुंडली गणना में त्रुटि आई। कृपया जन्म विवरण पुनः जाँचें।', 'Error calculating chart. Please check birth details.', 'કુંડળી ગણતરીમાં ભૂલ આવી. કૃપા કરીને જન્મ વિગતો ફરીથી તપાસો.'));
+      showUmaNotice(pickL(cLang, 'कुंडली गणना में त्रुटि आई। कृपया जन्म विवरण पुनः जाँचें।', 'Error calculating chart. Please check birth details.', 'કુંડળી ગણતરીમાં ભૂલ આવી. કૃપા કરીને જન્મ વિગતો ફરીથી તપાસો.'));
     } finally {
       setIsCreatingKundali(false);
     }
@@ -1209,6 +1217,21 @@ Location: ${locationName}`;
           </div>
         </div>
 
+        {/* Non-blocking inline notice banner */}
+        {umaNotice && (
+          <div className="bg-amber-900 text-[#FFD88A] px-3 py-1.5 text-xs font-bold flex items-center justify-between gap-2 shrink-0 border-b border-[#B58738]/40">
+            <span className="leading-snug">{umaNotice}</span>
+            <button
+              type="button"
+              onClick={() => setUmaNotice(null)}
+              className="p-0.5 text-[#FFD88A]/80 hover:text-white cursor-pointer shrink-0"
+              aria-label="Close notice"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {/* Compact 1-Line Context Bar: Numerology Mode vs Kundali Mode */}
         <div className="bg-[#F4E8D1] py-1.5 px-2.5 sm:px-4 border-b border-[#8C6239]/30 flex items-center justify-between gap-2 shrink-0">
           {activeCategory === 'numerology' ? (
@@ -1250,26 +1273,27 @@ Location: ${locationName}`;
             <>
               <div className="flex items-center gap-1.5 text-[11px] text-[#5C3A21] min-w-0 truncate">
                 {savedProfilesList.length > 1 ? (
-                  <select
-                    value={`${currentKundali.name}_${currentKundali.birthTime}`}
-                    onChange={(e) => {
-                      const found = savedProfilesList.find(
-                        (p) => `${p.name}_${p.birthTime}` === e.target.value
-                      );
-                      if (found) {
-                        setCurrentKundali(found);
-                        if (onSelectKundali) onSelectKundali(found);
-                      }
-                    }}
-                    className="bg-[#7A1D1D] text-[#FFD88A] rounded px-1.5 py-0.5 text-[11px] font-bold max-w-[140px] truncate cursor-pointer"
-                    title={pickL(cLang, 'अन्य सहेजी गई कुण्डली चुनें', 'Select saved Kundali', 'અન્ય સાચવેલ કુંડળી પસંદ કરો')}
-                  >
-                    {savedProfilesList.map((p, idx) => (
-                      <option key={`${p.name}_${p.birthTime}_${idx}`} value={`${p.name}_${p.birthTime}`} className="bg-white text-[#3E2714]">
-                        {p.name} ({trRashi(p.lagnaRashi, cLang)})
-                      </option>
-                    ))}
-                  </select>
+                  <div className="max-w-[155px] shrink-0">
+                    <ParchmentSelect
+                      value={`${currentKundali.name}_${currentKundali.birthTime}`}
+                      onChange={(val) => {
+                        const found = savedProfilesList.find(
+                          (p) => `${p.name}_${p.birthTime}` === val
+                        );
+                        if (found) {
+                          setCurrentKundali(found);
+                          if (onSelectKundali) onSelectKundali(found);
+                        }
+                      }}
+                      title={pickL(cLang, 'अन्य सहेजी गई कुण्डली चुनें', 'Select saved Kundali', 'અન્ય સાચવેલ કુંડળી પસંદ કરો')}
+                      compact
+                      className="!bg-[#7A1D1D] !text-[#FFD88A] !border-[#B56A00] !rounded !py-0.5 !px-2 !min-h-[26px] !text-[11px]"
+                      options={savedProfilesList.map((p) => ({
+                        value: `${p.name}_${p.birthTime}`,
+                        label: `${p.name} (${trRashi(p.lagnaRashi, cLang)})`,
+                      }))}
+                    />
+                  </div>
                 ) : (
                   <span className="bg-[#7A1D1D] text-white px-2 py-0.5 rounded text-[10px] font-bold shrink-0">
                     {currentKundali.name}
@@ -2023,7 +2047,7 @@ Location: ${locationName}`;
                       <button
                         onClick={() => {
                           navigator.clipboard.writeText(clientBotGeneratedMsg);
-                          alert(pickL(cLang, 'संदेश कॉपी कर लिया गया!', 'Message copied!', 'સંદેશ કૉપી થઈ ગયો!'));
+                          showUmaNotice(pickL(cLang, 'संदेश कॉपी कर लिया गया!', 'Message copied!', 'સંદેશ કૉપી થઈ ગયો!'));
                         }}
                         className="text-[11px] text-emerald-700 hover:underline flex items-center gap-1 cursor-pointer font-bold"
                       >
@@ -2073,7 +2097,7 @@ Location: ${locationName}`;
                   <button
                     onClick={() => {
                       if (!clientBotGeneratedMsg) {
-                        alert(pickL(cLang, 'कृपया पहले कोई विषय चुनकर संदेश तैयार करें।', 'Please select a topic to generate a message first.', 'કૃપા કરીને પહેલા કોઈ વિષય પસંદ કરીને સંદેશ તૈયાર કરો.'));
+                        showUmaNotice(pickL(cLang, 'कृपया पहले कोई विषय चुनकर संदेश तैयार करें।', 'Please select a topic to generate a message first.', 'કૃપા કરીને પહેલા કોઈ વિષય પસંદ કરીને સંદેશ તૈયાર કરો.'));
                         return;
                       }
                       openWhatsAppShare(clientBotGeneratedMsg, clientBotPhone);

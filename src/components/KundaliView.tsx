@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { KundaliData, SavedLocation, DashaPratyantarPeriod } from '../types';
 import { KundaliChart } from './KundaliChart';
 import { LocationModal } from './LocationModal';
+import { ParchmentSelect } from './ParchmentSelect';
 import {
   calculateKundali,
   calculateAshtakootMilan,
@@ -2549,45 +2550,47 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
                         <div className="grid grid-cols-2 gap-2">
                           <div>
                             <label className="text-[10px] font-bold text-[#5C3A21] block mb-0.5">{t('kundali.moonSign', 'चंद्र राशि')}</label>
-                            <select
-                              value={boyRashiIdx}
-                              onChange={(e) => setBoyRashiIdx(Number(e.target.value))}
-                              className="w-full bg-white border border-[#8C6239]/40 rounded p-1.5 text-xs font-bold text-[#2B1105]"
-                            >
-                              {RASHIS.map((r, idx) => (
-                                <option key={r} value={idx}>
-                                  {idx + 1}. {trRashi(r, language)}
-                                </option>
-                              ))}
-                            </select>
+                            <ParchmentSelect
+                              value={String(boyRashiIdx)}
+                              onChange={(val) => setBoyRashiIdx(Number(val))}
+                              title={t('kundali.moonSign', 'चंद्र राशि')}
+                              compact
+                              className="bg-white rounded"
+                              options={RASHIS.map((r, idx) => ({
+                                value: String(idx),
+                                label: `${idx + 1}. ${trRashi(r, language)}`,
+                              }))}
+                            />
                           </div>
                           <div>
                             <label className="text-[10px] font-bold text-[#5C3A21] block mb-0.5">{L('जन्म नक्षत्र', 'Birth Nakshatra', 'જન્મ નક્ષત્ર')}</label>
-                            <select
-                              value={boyNakIdx}
-                              onChange={(e) => setBoyNakIdx(Number(e.target.value))}
-                              className="w-full bg-white border border-[#8C6239]/40 rounded p-1.5 text-xs font-bold text-[#2B1105]"
-                            >
-                              {NAKSHATRAS.map((n, idx) => (
-                                <option key={n} value={idx}>
-                                  {idx + 1}. {trVedic(n, language)}
-                                </option>
-                              ))}
-                            </select>
+                            <ParchmentSelect
+                              value={String(boyNakIdx)}
+                              onChange={(val) => setBoyNakIdx(Number(val))}
+                              title={L('जन्म नक्षत्र', 'Birth Nakshatra', 'જન્મ નક્ષત્ર')}
+                              compact
+                              className="bg-white rounded"
+                              options={NAKSHATRAS.map((n, idx) => ({
+                                value: String(idx),
+                                label: `${idx + 1}. ${trVedic(n, language)}`,
+                              }))}
+                            />
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-2 items-center">
                           <div>
                             <label className="text-[10px] font-bold text-[#5C3A21] block mb-0.5">{L('नक्षत्र चरण (Pada)', 'Nakshatra Pada', 'નક્ષત્ર ચરણ (Pada)')}</label>
-                            <select
-                              value={boyCharan}
-                              onChange={(e) => setBoyCharan(Number(e.target.value))}
-                              className="w-full bg-white border border-[#8C6239]/40 rounded p-1.5 text-xs font-bold text-[#2B1105]"
-                            >
-                              {[1, 2, 3, 4].map((c) => (
-                                <option key={c} value={c}>{L('चरण', 'Pada', 'ચરણ')} {c}</option>
-                              ))}
-                            </select>
+                            <ParchmentSelect
+                              value={String(boyCharan)}
+                              onChange={(val) => setBoyCharan(Number(val))}
+                              title={L('नक्षत्र चरण (Pada)', 'Nakshatra Pada', 'નક્ષત્ર ચરણ (Pada)')}
+                              compact
+                              className="bg-white rounded"
+                              options={[1, 2, 3, 4].map((c) => ({
+                                value: String(c),
+                                label: `${L('चरण', 'Pada', 'ચરણ')} ${c}`,
+                              }))}
+                            />
                           </div>
                           <label className="flex items-center gap-1.5 text-xs font-bold text-[#4A0E0E] pt-3 cursor-pointer">
                             <input
@@ -2680,45 +2683,47 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
                         <div className="grid grid-cols-2 gap-2">
                           <div>
                             <label className="text-[10px] font-bold text-[#5C3A21] block mb-0.5">{t('kundali.moonSign', 'चंद्र राशि')}</label>
-                            <select
-                              value={girlRashiIdx}
-                              onChange={(e) => setGirlRashiIdx(Number(e.target.value))}
-                              className="w-full bg-white border border-[#8C6239]/40 rounded p-1.5 text-xs font-bold text-[#2B1105]"
-                            >
-                              {RASHIS.map((r, idx) => (
-                                <option key={r} value={idx}>
-                                  {idx + 1}. {trRashi(r, language)}
-                                </option>
-                              ))}
-                            </select>
+                            <ParchmentSelect
+                              value={String(girlRashiIdx)}
+                              onChange={(val) => setGirlRashiIdx(Number(val))}
+                              title={t('kundali.moonSign', 'चंद्र राशि')}
+                              compact
+                              className="bg-white rounded"
+                              options={RASHIS.map((r, idx) => ({
+                                value: String(idx),
+                                label: `${idx + 1}. ${trRashi(r, language)}`,
+                              }))}
+                            />
                           </div>
                           <div>
                             <label className="text-[10px] font-bold text-[#5C3A21] block mb-0.5">{L('जन्म नक्षत्र', 'Birth Nakshatra', 'જન્મ નક્ષત્ર')}</label>
-                            <select
-                              value={girlNakIdx}
-                              onChange={(e) => setGirlNakIdx(Number(e.target.value))}
-                              className="w-full bg-white border border-[#8C6239]/40 rounded p-1.5 text-xs font-bold text-[#2B1105]"
-                            >
-                              {NAKSHATRAS.map((n, idx) => (
-                                <option key={n} value={idx}>
-                                  {idx + 1}. {trVedic(n, language)}
-                                </option>
-                              ))}
-                            </select>
+                            <ParchmentSelect
+                              value={String(girlNakIdx)}
+                              onChange={(val) => setGirlNakIdx(Number(val))}
+                              title={L('जन्म नक्षत्र', 'Birth Nakshatra', 'જન્મ નક્ષત્ર')}
+                              compact
+                              className="bg-white rounded"
+                              options={NAKSHATRAS.map((n, idx) => ({
+                                value: String(idx),
+                                label: `${idx + 1}. ${trVedic(n, language)}`,
+                              }))}
+                            />
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-2 items-center">
                           <div>
                             <label className="text-[10px] font-bold text-[#5C3A21] block mb-0.5">{L('नक्षत्र चरण (Pada)', 'Nakshatra Pada', 'નક્ષત્ર ચરણ (Pada)')}</label>
-                            <select
-                              value={girlCharan}
-                              onChange={(e) => setGirlCharan(Number(e.target.value))}
-                              className="w-full bg-white border border-[#8C6239]/40 rounded p-1.5 text-xs font-bold text-[#2B1105]"
-                            >
-                              {[1, 2, 3, 4].map((c) => (
-                                <option key={c} value={c}>{L('चरण', 'Pada', 'ચરણ')} {c}</option>
-                              ))}
-                            </select>
+                            <ParchmentSelect
+                              value={String(girlCharan)}
+                              onChange={(val) => setGirlCharan(Number(val))}
+                              title={L('नक्षत्र चरण (Pada)', 'Nakshatra Pada', 'નક્ષત્ર ચરણ (Pada)')}
+                              compact
+                              className="bg-white rounded"
+                              options={[1, 2, 3, 4].map((c) => ({
+                                value: String(c),
+                                label: `${L('चरण', 'Pada', 'ચરણ')} ${c}`,
+                              }))}
+                            />
                           </div>
                           <label className="flex items-center gap-1.5 text-xs font-bold text-[#4A0E0E] pt-3 cursor-pointer">
                             <input

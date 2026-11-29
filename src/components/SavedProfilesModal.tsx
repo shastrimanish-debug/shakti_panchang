@@ -29,7 +29,6 @@ import {
 } from 'lucide-react';
 import { useTranslation, useLanguage } from '../i18n';
 import { trRashi, trVedic } from '../i18n/vedicTranslate';
-import { ZeroScrollPager } from './ZeroScrollPager';
 import { saveOrDeliverKundaliBackup } from '../lib/device';
 
 interface SavedProfilesModalProps {
@@ -52,6 +51,7 @@ export const SavedProfilesModal: React.FC<SavedProfilesModalProps> = ({
   const [activeBackupTab, setActiveBackupTab] = useState<'cloud' | 'local'>('cloud');
   const [cloudPhone, setCloudPhone] = useState<string>(() => getStoredCloudBackupKey());
   const [isCloudLoading, setIsCloudLoading] = useState<boolean>(false);
+  const [confirmClearAll, setConfirmClearAll] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadList = () => {
@@ -91,12 +91,17 @@ export const SavedProfilesModal: React.FC<SavedProfilesModalProps> = ({
   };
 
   const handleClearAll = async () => {
-    if (window.confirm('क्या आप सभी कुंडली साफ़ करके एकदम नई शुरुआत करना चाहते हैं?')) {
-      await clearAllSavedKundaliProfiles();
-      setProfiles([]);
-      window.dispatchEvent(new CustomEvent('shakti-profiles-cleared'));
-      showToast('सभी सहेजी गई कुण्डलियाँ साफ़ कर दी गईं।');
+    if (!confirmClearAll) {
+      setConfirmClearAll(true);
+      showToast('सभी कुण्डलियाँ हटाने के लिए "पुष्टि करें" पर दोबारा दबाएँ।');
+      setTimeout(() => setConfirmClearAll(false), 5000);
+      return;
     }
+    setConfirmClearAll(false);
+    await clearAllSavedKundaliProfiles();
+    setProfiles([]);
+    window.dispatchEvent(new CustomEvent('shakti-profiles-cleared'));
+    showToast('सभी सहेजी गई कुण्डलियाँ साफ़ कर दी गईं।');
   };
 
   const handleCloudBackup = async () => {
@@ -199,7 +204,7 @@ export const SavedProfilesModal: React.FC<SavedProfilesModalProps> = ({
         loadList();
         showToast(`✅ सफलता! ${res.count} कुण्डलियाँ सफलतापूर्वक रिस्टोर हो गईं।`);
       } else {
-        alert(res.error || 'अमान्य बैकअप फ़ाइल।');
+        showToast(res.error || 'अमान्य बैकअप फ़ाइल।');
       }
     };
     reader.readAsText(file);
@@ -273,7 +278,7 @@ export const SavedProfilesModal: React.FC<SavedProfilesModalProps> = ({
                 className="text-[10px] px-2 py-1 rounded bg-rose-900/70 hover:bg-rose-900 text-rose-100 border border-rose-400/40 cursor-pointer font-bold transition"
                 title="सभी प्रोफाइल हटाएं"
               >
-                सभी साफ़
+                {confirmClearAll ? 'पुष्टि करें?' : 'सभी साफ़'}
               </button>
             )}
             <button
@@ -530,7 +535,10 @@ export const SavedProfilesModal: React.FC<SavedProfilesModalProps> = ({
         )}
 
         {/* List of Saved Profiles */}
-        <ZeroScrollPager className="flex-1 overflow-hidden min-h-0" contentClassName="p-3 space-y-2">
+        <div
+          className="flex-1 overflow-y-auto overscroll-contain min-h-0 p-3 space-y-2"
+          data-swipe-ignore="true"
+        >
           {profiles.length > 0 ? (
             profiles.map((p, idx) => (
               <div
@@ -574,7 +582,7 @@ export const SavedProfilesModal: React.FC<SavedProfilesModalProps> = ({
               </p>
             </div>
           )}
-        </ZeroScrollPager>
+        </div>
       </div>
     </div>
   );

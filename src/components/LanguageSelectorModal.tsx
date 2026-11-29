@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useLanguage, SUPPORTED_LANGUAGES, LanguageOption } from '../i18n';
 import { Globe, Check, Search, X, Sparkles } from 'lucide-react';
-import { ZeroScrollPager } from './ZeroScrollPager';
 
 interface LanguageSelectorModalProps {
   isOpen: boolean;
@@ -77,7 +76,10 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
         </div>
 
         {/* Language Grid / List */}
-        <ZeroScrollPager className="mt-3.5 flex-1 min-h-0 overflow-hidden" contentClassName="space-y-2 pr-1">
+        <div
+          className="mt-3.5 flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-2 pr-1"
+          data-swipe-ignore="true"
+        >
           {filteredLanguages.map((lang) => {
             const isSelected = currentLangCode === lang.code;
             return (
@@ -126,7 +128,7 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
               </button>
             );
           })}
-        </ZeroScrollPager>
+        </div>
 
         {/* Footer info */}
         <div className="mt-3 pt-2.5 border-t border-[#8C6239]/20 flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400">

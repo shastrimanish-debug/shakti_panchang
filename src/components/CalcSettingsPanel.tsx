@@ -15,6 +15,7 @@ import {
   type NodeType,
 } from "../services/engine/calcSettings";
 import { useTranslation } from "../i18n";
+import { ParchmentSelect } from "./ParchmentSelect";
 
 export function CalcSettingsPanel({
   compact = false,
@@ -125,87 +126,82 @@ export function CalcSettingsPanel({
             : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-5"
         }`}
       >
-        <label className="text-[11px] font-bold text-[#8C6239] dark:text-amber-300 space-y-1">
-          <span>{lang === "en" ? "Ayanamsha" : lang === "gu" ? "અયનાંશ" : "अयनांश"}</span>
-          <select
+        <div className="text-[11px] font-bold text-[#8C6239] dark:text-amber-300 space-y-1">
+          <span className="block">{lang === "en" ? "Ayanamsha" : lang === "gu" ? "અયનાંશ" : "अयनांश"}</span>
+          <ParchmentSelect
             value={s.ayanamsha}
-            onChange={(e) => apply({ ayanamsha: e.target.value as AyanamshaId })}
-            className="w-full min-h-11 rounded-lg border border-[#8C6239]/40 bg-white dark:bg-stone-900 px-2 text-xs font-semibold text-[#3E2714] dark:text-amber-100"
-          >
-            {(Object.keys(AYANAMSHA_LABELS) as AyanamshaId[]).map((id) => (
-              <option key={id} value={id}>
-                {getAyanamshaLabel(id)}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={(val) => apply({ ayanamsha: val as AyanamshaId })}
+            title={lang === "en" ? "Select Ayanamsha" : lang === "gu" ? "અયનાંશ પસંદ કરો" : "अयनांश चुनें"}
+            className="bg-white dark:bg-stone-900 text-[#3E2714] dark:text-amber-100 rounded-lg"
+            options={(Object.keys(AYANAMSHA_LABELS) as AyanamshaId[]).map((id) => ({
+              value: id,
+              label: getAyanamshaLabel(id),
+            }))}
+          />
+        </div>
 
-        <label className="text-[11px] font-bold text-[#8C6239] dark:text-amber-300 space-y-1">
-          <span>
+        <div className="text-[11px] font-bold text-[#8C6239] dark:text-amber-300 space-y-1">
+          <span className="block">
             {lang === "en" ? "Lunar Month" : lang === "gu" ? "માસ પરંપરા" : "मास परंपरा"}
           </span>
-          <select
+          <ParchmentSelect
             value={s.masaSystem}
-            onChange={(e) => apply({ masaSystem: e.target.value as MasaSystem })}
-            className="w-full min-h-11 rounded-lg border border-[#8C6239]/40 bg-white dark:bg-stone-900 px-2 text-xs font-semibold text-[#3E2714] dark:text-amber-100"
-          >
-            {(Object.keys(MASA_SYSTEM_LABELS) as MasaSystem[]).map((id) => (
-              <option key={id} value={id}>
-                {getMasaLabel(id)}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={(val) => apply({ masaSystem: val as MasaSystem })}
+            title={lang === "en" ? "Select Lunar Month System" : lang === "gu" ? "માસ પરંપરા પસંદ કરો" : "मास परंपरा चुनें"}
+            className="bg-white dark:bg-stone-900 text-[#3E2714] dark:text-amber-100 rounded-lg"
+            options={(Object.keys(MASA_SYSTEM_LABELS) as MasaSystem[]).map((id) => ({
+              value: id,
+              label: getMasaLabel(id),
+            }))}
+          />
+        </div>
 
-        <label className="text-[11px] font-bold text-[#8C6239] dark:text-amber-300 space-y-1">
-          <span>
+        <div className="text-[11px] font-bold text-[#8C6239] dark:text-amber-300 space-y-1">
+          <span className="block">
             {lang === "en" ? "Ekadashi Rule" : lang === "gu" ? "એકાદશી મત" : "एकादशी मत"}
           </span>
-          <select
+          <ParchmentSelect
             value={s.ekadashiTradition}
-            onChange={(e) => apply({ ekadashiTradition: e.target.value as EkadashiTradition })}
-            className="w-full min-h-11 rounded-lg border border-[#8C6239]/40 bg-white dark:bg-stone-900 px-2 text-xs font-semibold text-[#3E2714] dark:text-amber-100"
-          >
-            {(Object.keys(EKADASHI_TRADITION_LABELS) as EkadashiTradition[]).map((id) => (
-              <option key={id} value={id}>
-                {getEkadashiLabel(id)}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={(val) => apply({ ekadashiTradition: val as EkadashiTradition })}
+            title={lang === "en" ? "Select Ekadashi Tradition" : lang === "gu" ? "એકાદશી મત પસંદ કરો" : "एकादशी मत चुनें"}
+            className="bg-white dark:bg-stone-900 text-[#3E2714] dark:text-amber-100 rounded-lg"
+            options={(Object.keys(EKADASHI_TRADITION_LABELS) as EkadashiTradition[]).map((id) => ({
+              value: id,
+              label: getEkadashiLabel(id),
+            }))}
+          />
+        </div>
 
         {!panchangOnly && (
           <>
-            <label className="text-[11px] font-bold text-[#8C6239] dark:text-amber-300 space-y-1">
-              <span>{lang === "en" ? "Rahu–Ketu" : lang === "gu" ? "રાહુ–કેતુ" : "राहु–केतु"}</span>
-              <select
+            <div className="text-[11px] font-bold text-[#8C6239] dark:text-amber-300 space-y-1">
+              <span className="block">{lang === "en" ? "Rahu–Ketu" : lang === "gu" ? "રાહુ–કેતુ" : "राहु–केतु"}</span>
+              <ParchmentSelect
                 value={s.nodeType}
-                onChange={(e) => apply({ nodeType: e.target.value as NodeType })}
-                className="w-full min-h-11 rounded-lg border border-[#8C6239]/40 bg-white dark:bg-stone-900 px-2 text-xs font-semibold text-[#3E2714] dark:text-amber-100"
-              >
-                {(Object.keys(NODE_LABELS) as NodeType[]).map((id) => (
-                  <option key={id} value={id}>
-                    {getNodeLabel(id)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="text-[11px] font-bold text-[#8C6239] dark:text-amber-300 space-y-1">
-              <span>
+                onChange={(val) => apply({ nodeType: val as NodeType })}
+                title={lang === "en" ? "Select Rahu-Ketu Node" : lang === "gu" ? "રાહુ-કેતુ પસંદ કરો" : "राहु-केतु चुनें"}
+                className="bg-white dark:bg-stone-900 text-[#3E2714] dark:text-amber-100 rounded-lg"
+                options={(Object.keys(NODE_LABELS) as NodeType[]).map((id) => ({
+                  value: id,
+                  label: getNodeLabel(id),
+                }))}
+              />
+            </div>
+            <div className="text-[11px] font-bold text-[#8C6239] dark:text-amber-300 space-y-1">
+              <span className="block">
                 {lang === "en" ? "House System" : lang === "gu" ? "ભાવ પદ્ધતિ" : "भाव पद्धति"}
               </span>
-              <select
+              <ParchmentSelect
                 value={s.houseSystem}
-                onChange={(e) => apply({ houseSystem: e.target.value as HouseSystem })}
-                className="w-full min-h-11 rounded-lg border border-[#8C6239]/40 bg-white dark:bg-stone-900 px-2 text-xs font-semibold text-[#3E2714] dark:text-amber-100"
-              >
-                {(Object.keys(HOUSE_LABELS) as HouseSystem[]).map((id) => (
-                  <option key={id} value={id}>
-                    {getHouseLabel(id)}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={(val) => apply({ houseSystem: val as HouseSystem })}
+                title={lang === "en" ? "Select House System" : lang === "gu" ? "ભાવ પદ્ધતિ પસંદ કરો" : "भाव पद्धति चुनें"}
+                className="bg-white dark:bg-stone-900 text-[#3E2714] dark:text-amber-100 rounded-lg"
+                options={(Object.keys(HOUSE_LABELS) as HouseSystem[]).map((id) => ({
+                  value: id,
+                  label: getHouseLabel(id),
+                }))}
+              />
+            </div>
           </>
         )}
       </div>
