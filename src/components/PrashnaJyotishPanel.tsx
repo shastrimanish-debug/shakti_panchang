@@ -1,6 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { SavedLocation } from '../types';
 import { generatePrashnaKundali } from '../services/kundali';
+import {
+  computeKp249Horary,
+  computeAshtamangalaPrashna,
+  computeTambulaTajikaPrashna,
+  formatPlanetLabel,
+} from '../services/advancedAstrology';
 import { RASHIS } from '../services/astronomy';
 import { RASHI_LORDS, GRAHA_MAITRI_MATRIX } from '../services/milan';
 import { KundaliChart } from './KundaliChart';
@@ -365,7 +371,7 @@ function getHanumanPrashnaResult(num: number, lang: string): {
 export const PrashnaJyotishPanel: React.FC<PrashnaJyotishPanelProps> = ({ currentLocation }) => {
   const { language } = useLanguage();
   const lang = (language || 'hi').slice(0, 2).toLowerCase();
-  const [subTab, setSubTab] = useState<'horary' | 'ramshalaka' | 'hanuman'>('horary');
+  const [subTab, setSubTab] = useState<'horary' | 'ramshalaka' | 'hanuman' | 'kp249' | 'ashtamangala' | 'tambula'>('horary');
 
   const questionCategories = useMemo(() => getQuestionCategories(lang), [lang]);
   const ramshalakaChaupais = useMemo(() => getRamshalakaChaupais(lang), [lang]);
@@ -384,6 +390,15 @@ export const PrashnaJyotishPanel: React.FC<PrashnaJyotishPanelProps> = ({ curren
 
   // Tab 3: Hanuman Prashnavali State
   const [selectedHanumanNum, setSelectedHanumanNum] = useState<number | null>(null);
+
+  // Tab 4: KP 249 Horary State
+  const [kpNumber, setKpNumber] = useState<number>(() => ((new Date().getMinutes() * 11 + new Date().getSeconds()) % 249) + 1);
+
+  // Tab 5: Ashtamangala 3-Digit Cowrie State
+  const [ashtaDigits, setAshtaDigits] = useState<[number, number, number]>([3, 5, 8]);
+
+  // Tab 6: Tambula & Tajika State
+  const [tambulaLeaves, setTambulaLeaves] = useState<number>(7);
 
   // HD Poster Modal State
   const [posterData, setPosterData] = useState<ShlokaPosterData | null>(null);
@@ -526,26 +541,41 @@ export const PrashnaJyotishPanel: React.FC<PrashnaJyotishPanelProps> = ({ curren
 
   return (
     <div className="space-y-4">
-      {/* Top 3-in-1 Sub-Tab Selector */}
+      {/* Top 6-in-1 Prashna / Horary Technique Selector */}
       <div
-        className="p-1.5 rounded-2xl border-2 border-[#8C6239]/50 grid grid-cols-1 sm:grid-cols-3 gap-1.5 shadow-xs"
+        className="p-1.5 rounded-2xl border-2 border-[#8C6239]/50 grid grid-cols-2 sm:grid-cols-3 gap-1.5 shadow-xs"
         style={{ backgroundColor: '#FAF2E4' }}
       >
         {[
           {
             id: 'horary',
-            label: pickLang(lang, '🔮 १. तात्कालिक प्रश्न व मूक प्रश्न', '🔮 1. Horary & Mook Prashna', '🔮 ૧. તાત્કાલિક પ્રશ્ન અને મૂક પ્રશ્ન'),
-            sub: pickLang(lang, 'लग्नेश-कार्येश व गुप्त प्रश्न विचार', 'Lagnesh–Karyesh & silent thought chart', 'લગ્નેશ-કાર્યેશ અને ગુપ્ત પ્રશ્ન વિચાર'),
+            label: pickLang(lang, '🔮 १. तात्कालिक व मूक प्रश्न', '🔮 1. Horary & Mook', '🔮 ૧. તાત્કાલિક અને મૂક'),
+            sub: pickLang(lang, 'लग्नेश-कार्येश कुंडली', 'Lagnesh–Karyesh chart', 'લગ્નેશ-કાર્યેશ કુંડળી'),
+          },
+          {
+            id: 'kp249',
+            label: pickLang(lang, '⚡ २. KP होरारी (१-२४९)', '⚡ 2. KP Horary (1–249)', '⚡ ૨. KP હોરારી (૧-૨૪૯)'),
+            sub: pickLang(lang, 'उप-स्वामी व रूलिंग ग्रह', 'Sub-Lord & Ruling Planets', 'ઉપ-સ્વામી અને રુલિંગ ગ્રહ'),
+          },
+          {
+            id: 'ashtamangala',
+            label: pickLang(lang, '🐚 ३. अष्टमंगल (केरल)', '🐚 3. Ashtamangala', '🐚 ૩. અષ્ટમંગળ (કેરળ)'),
+            sub: pickLang(lang, 'कौड़ी ३-अंक देव प्रश्न', '3-Digit Cowrie Oracle', 'કૌડી ૩-અંક દેવ પ્રશ્ન'),
+          },
+          {
+            id: 'tambula',
+            label: pickLang(lang, '🍃 ४. तांबूल व ताजिक', '🍃 4. Tambula & Tajika', '🍃 ૪. તાંબૂલ અને તાજિક'),
+            sub: pickLang(lang, 'पान संख्या व इत्थसाल योग', 'Betel Leaf & Ithasala', 'પાન સંખ્યા અને ઇત્થસાલ'),
           },
           {
             id: 'ramshalaka',
-            label: pickLang(lang, '🏹 २. श्री रामशलाका प्रश्नावली', '🏹 2. Shri Ramshalaka Grid', '🏹 ૨. શ્રી રામશલાકા પ્રશ્નાવલી'),
-            sub: pickLang(lang, 'तुलसीदास कृत ९×९ अक्षर चक्र', 'Goswami Tulsidas 9×9 Sacred Grid', 'તુલસીદાસ કૃત ૯×૯ અક્ષર ચક્ર'),
+            label: pickLang(lang, '🏹 ५. श्री रामशलाका', '🏹 5. Shri Ramshalaka', '🏹 ૫. શ્રી રામશલાકા'),
+            sub: pickLang(lang, 'तुलसीदास ९×९ अक्षर चक्र', 'Tulsidas 9×9 Sacred Grid', 'તુલસીદાસ ૯×૯ અક્ષર ચક્ર'),
           },
           {
             id: 'hanuman',
-            label: pickLang(lang, '🔱 ३. श्री हनुमान प्रश्नावली (१-४९)', '🔱 3. Shri Hanuman Yantra (1–49)', '🔱 ૩. શ્રી હનુમાન પ્રશ્નાવલી (૧-૪૯)'),
-            sub: pickLang(lang, 'संकटमोचन हनुमत् ज्योतिष यंत्र', 'Sankatmochan Hanumat Oracle Yantra', 'સંકટમોચન હનુમંત જ્યોતિષ યંત્ર'),
+            label: pickLang(lang, '🔱 ६. हनुमान प्रश्नावली', '🔱 6. Hanuman Yantra', '🔱 ૬. હનુમાન પ્રશ્નાવલી'),
+            sub: pickLang(lang, 'संकटमोचन यंत्र (१-४९)', 'Hanumat Oracle (1–49)', 'હનુમંત યંત્ર (૧-૪૯)'),
           },
         ].map((t) => {
           const isActive = subTab === t.id;
@@ -553,7 +583,7 @@ export const PrashnaJyotishPanel: React.FC<PrashnaJyotishPanelProps> = ({ curren
             <button
               key={t.id}
               type="button"
-              onClick={() => setSubTab(t.id as 'horary' | 'ramshalaka' | 'hanuman')}
+              onClick={() => setSubTab(t.id as 'horary' | 'ramshalaka' | 'hanuman' | 'kp249' | 'ashtamangala' | 'tambula')}
               className="p-2.5 rounded-xl text-left transition cursor-pointer border"
               style={{
                 backgroundColor: isActive ? '#6E1409' : '#FFFDF8',
@@ -561,9 +591,9 @@ export const PrashnaJyotishPanel: React.FC<PrashnaJyotishPanelProps> = ({ curren
                 borderColor: isActive ? '#6E1409' : 'rgba(140,98,57,0.35)',
               }}
             >
-              <div className="text-xs sm:text-sm font-black">{t.label}</div>
+              <div className="text-xs font-black truncate">{t.label}</div>
               <div
-                className="text-[10px] mt-0.5 font-semibold"
+                className="text-[10px] mt-0.5 font-semibold truncate"
                 style={{ color: isActive ? '#FFE5B4' : '#735133' }}
               >
                 {t.sub}
@@ -1091,6 +1121,271 @@ export const PrashnaJyotishPanel: React.FC<PrashnaJyotishPanelProps> = ({ curren
           )}
         </div>
       )}
+
+      {/* =================================================================== */}
+      {/* TAB 4: KP HORARY (1–249 SUB-LORD PRASHNA)                           */}
+      {/* =================================================================== */}
+      {subTab === 'kp249' && (() => {
+        const kpRes = computeKp249Horary(kpNumber, selectedCategory.house, currentLocation, lang);
+        return (
+          <div className="rounded-2xl border-2 border-[#8C6239]/45 p-4 sm:p-5 space-y-4 shadow-xs" style={{ backgroundColor: '#FFFDF8', color: '#2B1105' }}>
+            <div className="border-b border-[#8C6239]/25 pb-3">
+              <h3 className="text-base sm:text-lg font-black font-granth" style={{ color: '#4A0E0E' }}>
+                {pickLang(lang, '⚡ KP होरारी प्रश्न ज्योतिष (१ से २४९ अंक)', '⚡ KP Horary Prashna (1–249 Number Sub-Lord)', '⚡ KP હોરારી પ્રશ્ન જ્યોતિષ (૧ થી ૨૪૯ અંક)')}
+              </h3>
+              <p className="text-xs text-[#5C3A21] mt-0.5">
+                {pickLang(lang, 'मन में प्रश्न सोचकर १ से २४९ के बीच कोई भी संख्या चुनें — सटीक KP उप-स्वामी व रूलिंग प्लैनेट्स से उत्तर प्राप्त करें।', 'Think of a specific question and pick any number from 1 to 249 for an exact KP Sub-Lord & Ruling Planets verdict.', 'મનમાં પ્રશ્ન વિચારીને ૧ થી ૨૪૯ વચ્ચે कोई પણ સંખ્યા પસંદ કરો.')}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-black text-[#5C3A21] block mb-1">
+                  {pickLang(lang, 'KP प्रश्न संख्या (1 – 249):', 'KP Horary Number (1 – 249):', 'KP પ્રશ્ન સંખ્યા (1 – 249):')}
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={1}
+                    max={249}
+                    value={kpNumber}
+                    onChange={(e) => setKpNumber(Math.max(1, Math.min(249, Number(e.target.value) || 1)))}
+                    className="w-28 px-3 py-2 rounded-xl border-2 border-[#8C6239]/40 bg-[#FAF2E4] font-black text-base text-[#4A0E0E] text-center"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setKpNumber(Math.floor(Math.random() * 249) + 1)}
+                    className="px-3 py-2 rounded-xl bg-[#6E1409] text-white text-xs font-black flex items-center gap-1 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>{pickLang(lang, 'दैवीय अंक चुनें', 'Divine Pick', 'દૈવી અંક')}</span>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-black text-[#5C3A21] block mb-1">
+                  {pickLang(lang, 'प्रश्न का विषय:', 'Question Topic:', 'પ્રશ્નનો વિષય:')}
+                </label>
+                <select
+                  value={selectedCategoryId}
+                  onChange={(e) => setSelectedCategoryId(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-[#8C6239]/40 bg-[#FAF2E4] text-xs font-bold text-[#4A0E0E]"
+                >
+                  {questionCategories.map((c) => (
+                    <option key={c.id} value={c.id}>{c.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="p-2.5 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/25">
+                <div className="text-[10px] font-bold text-[#8C6239]">{pickLang(lang, 'होरारी लग्न', 'Horary Sign', 'હોરારી લગ્ન')}</div>
+                <div className="text-xs font-black text-[#4A0E0E] mt-0.5">{kpRes.signName}</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/25">
+                <div className="text-[10px] font-bold text-[#8C6239]">{pickLang(lang, 'राशि स्वामी', 'Sign Lord', 'રાશિ સ્વામી')}</div>
+                <div className="text-xs font-black text-[#4A0E0E] mt-0.5">{formatPlanetLabel(kpRes.slot.signLord, lang)}</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/25">
+                <div className="text-[10px] font-bold text-[#8C6239]">{pickLang(lang, 'नक्षत्र स्वामी', 'Star Lord', 'નક્ષત્ર સ્વામી')}</div>
+                <div className="text-xs font-black text-[#4A0E0E] mt-0.5">{formatPlanetLabel(kpRes.slot.starLord, lang)}</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#FAF2E4] border border-[#6E1409]/40">
+                <div className="text-[10px] font-bold text-[#6E1409]">{pickLang(lang, 'KP उप-स्वामी', 'KP Sub-Lord', 'KP ઉપ-સ્વામી')}</div>
+                <div className="text-xs font-black text-[#6E1409] mt-0.5">{formatPlanetLabel(kpRes.slot.subLord, lang)}</div>
+              </div>
+            </div>
+
+            <div className={`p-4 rounded-2xl border-2 space-y-2 ${kpRes.verdictType === 'yes' ? 'bg-emerald-50 border-emerald-400' : kpRes.verdictType === 'delay' ? 'bg-amber-50 border-amber-400' : 'bg-rose-50 border-rose-400'}`}>
+              <div className="text-sm font-black text-[#4A0E0E]">{kpRes.verdictTitle}</div>
+              <p className="text-xs sm:text-sm text-[#2C180C] leading-relaxed font-medium">{kpRes.verdictDetail}</p>
+              <p className="text-xs font-bold text-[#6E1409]">⏱️ {kpRes.timingHint}</p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/25 space-y-1.5">
+              <div className="text-xs font-black text-[#5C3A21]">{pickLang(lang, 'तात्कालिक ५ रूलिंग प्लैनेट्स (Ruling Planets):', 'Current 5 KP Ruling Planets:', 'તાત્કાલિક ૫ રુલિંગ ગ્રહો:')}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {kpRes.rulingPlanets.map((rp) => (
+                  <span key={rp.label} className="px-2.5 py-1 rounded-lg bg-[#FFFDF8] border border-[#8C6239]/30 text-[11px] font-bold text-[#4A0E0E]">
+                    {rp.label}: <strong className="text-[#6E1409]">{rp.planet}</strong>
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* =================================================================== */}
+      {/* TAB 5: ASHTAMANGALA PRASHNA (KERALA 3-DIGIT COWRIE ORACLE)          */}
+      {/* =================================================================== */}
+      {subTab === 'ashtamangala' && (() => {
+        const aRes = computeAshtamangalaPrashna(ashtaDigits[0], ashtaDigits[1], ashtaDigits[2], lang);
+        return (
+          <div className="rounded-2xl border-2 border-[#8C6239]/45 p-4 sm:p-5 space-y-4 shadow-xs" style={{ backgroundColor: '#FFFDF8', color: '#2B1105' }}>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#8C6239]/25 pb-3">
+              <div>
+                <h3 className="text-base sm:text-lg font-black font-granth" style={{ color: '#4A0E0E' }}>
+                  {pickLang(lang, '🐚 केरल अष्टमंगल कौड़ी प्रश्न (Ashtamangala Prashna)', '🐚 Kerala Ashtamangala Cowrie Prashna', '🐚 કેરળ અષ્ટમંગળ કૌડી પ્રશ્ન')}
+                </h3>
+                <p className="text-xs text-[#5C3A21] mt-0.5">
+                  {pickLang(lang, '३ कौड़ी ढेर (१–८ अंक: सृष्टि, स्थिति, लय) से भूत-वर्तमान-भविष्य व दैवीय दोष निदान', '3 cowrie stacks (1–8 digits: Past, Present, Future) for Kerala Deva Prashna diagnosis', '૩ કૌડી અંક (૧–૮) દ્વારા ભૂત-વર્તમાન-ભવિષ્ય અને દોષ નિદાન')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setAshtaDigits([
+                    Math.floor(Math.random() * 8) + 1,
+                    Math.floor(Math.random() * 8) + 1,
+                    Math.floor(Math.random() * 8) + 1,
+                  ])
+                }
+                className="px-3 py-2 rounded-xl bg-[#6E1409] text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>{pickLang(lang, 'कौड़ी डालें (Draw)', 'Cast Cowries', 'કૌડી નાખો')}</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                pickLang(lang, '१. भूतकाल (1–8)', '1. Past (1–8)', '૧. ભૂતકાળ (1–8)'),
+                pickLang(lang, '२. वर्तमान (1–8)', '2. Present (1–8)', '૨. વર્તમાન (1–8)'),
+                pickLang(lang, '३. भविष्य (1–8)', '3. Future (1–8)', '૩. ભવિષ્ય (1–8)'),
+              ].map((lbl, idx) => (
+                <div key={lbl} className="p-2.5 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/30 text-center space-y-1">
+                  <label className="text-[10px] font-black text-[#8C6239] block">{lbl}</label>
+                  <select
+                    value={ashtaDigits[idx]}
+                    onChange={(e) => {
+                      const next: [number, number, number] = [...ashtaDigits] as [number, number, number];
+                      next[idx] = Number(e.target.value);
+                      setAshtaDigits(next);
+                    }}
+                    className="w-full px-2 py-1.5 rounded-lg bg-[#FFFDF8] border border-[#8C6239]/40 font-black text-center text-sm text-[#6E1409]"
+                  >
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                      <option key={n} value={n}>{n}</option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div className="p-2.5 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/25">
+                <div className="text-[10px] font-bold text-[#8C6239]">{pickLang(lang, 'अष्टमंगल संख्या', 'Ashtamangala No.', 'અષ્ટમંગળ સંખ્યા')}</div>
+                <div className="text-base font-black text-[#6E1409]">{aRes.number3}</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/25">
+                <div className="text-[10px] font-bold text-[#8C6239]">{pickLang(lang, 'त्रिसफुट राशि', 'Trishphuta Sign', 'ત્રિસ્ફુટ રાશિ')}</div>
+                <div className="text-sm font-black text-[#4A0E0E]">{aRes.trishphutaRashi}</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/25 col-span-2 sm:col-span-1">
+                <div className="text-[10px] font-bold text-[#8C6239]">{pickLang(lang, 'शुभता स्कोर', 'Auspiciousness', 'શુભતા')}</div>
+                <div className="text-sm font-black text-emerald-700">{aRes.score}% • {aRes.devaBalance}</div>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-xs sm:text-sm text-[#2C180C]">
+              <div className="p-3 rounded-xl bg-[#FAF2E4]/80 border border-[#8C6239]/25">{aRes.pastVerdict}</div>
+              <div className="p-3 rounded-xl bg-[#FAF2E4]/80 border border-[#8C6239]/25">{aRes.presentVerdict}</div>
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 font-semibold">{aRes.futureVerdict}</div>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-400 space-y-1.5 text-xs">
+              <div className="font-black text-[#6E1409]">🔱 {pickLang(lang, 'दोष निदान:', 'Dosha Diagnosis:', 'દોષ નિદાન:')} {aRes.doshaNote}</div>
+              <div className="font-semibold text-[#3E2714]">🪔 {pickLang(lang, 'शास्त्रोक्त परिहार:', 'Traditional Remedy:', 'શાસ્ત્રોક્ત ઉપાય:')} {aRes.remedy}</div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* =================================================================== */}
+      {/* TAB 6: TAMBULA & TAJIKA PRASHNA (BETEL LEAF + ITHASALA YOGA)        */}
+      {/* =================================================================== */}
+      {subTab === 'tambula' && (() => {
+        const tRes = computeTambulaTajikaPrashna(tambulaLeaves, selectedCategory.house, currentLocation, lang);
+        return (
+          <div className="rounded-2xl border-2 border-[#8C6239]/45 p-4 sm:p-5 space-y-4 shadow-xs" style={{ backgroundColor: '#FFFDF8', color: '#2B1105' }}>
+            <div className="border-b border-[#8C6239]/25 pb-3">
+              <h3 className="text-base sm:text-lg font-black font-granth" style={{ color: '#4A0E0E' }}>
+                {pickLang(lang, '🍃 तांबूल (पान) एवं ताजिक प्रश्न विचार', '🍃 Tambula (Betel Leaf) & Tajika Horary', '🍃 તાંબૂલ અને તાજિક પ્રશ્ન વિચાર')}
+              </h3>
+              <p className="text-xs text-[#5C3A21] mt-0.5">
+                {pickLang(lang, 'तांबूल पत्तों की संख्या (या मनचाहा अंक 1–108) व तात्कालिक ताजिक इत्थसाल/ईसराफ योग से सटीक निर्णय', 'Combines classical betel-leaf count (1–108) with live Tajika Ithasala/Easharapha Lagnesh–Karyesh aspect', 'તાંબૂલ પાન સંખ્યા અને તાત્કાલિક તાજિક ઇત્થસાલ યોગથી સચોટ નિર્ણય')}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-black text-[#5C3A21] block mb-1">
+                  {pickLang(lang, 'तांबूल संख्या (1 – 108 पान/अंक):', 'Tambula Leaf Count / Number (1–108):', 'તાંબૂલ સંખ્યા (1 – 108):')}
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={1}
+                    max={108}
+                    value={tambulaLeaves}
+                    onChange={(e) => setTambulaLeaves(Math.max(1, Math.min(108, Number(e.target.value) || 1)))}
+                    className="w-24 px-3 py-2 rounded-xl border-2 border-[#8C6239]/40 bg-[#FAF2E4] font-black text-base text-[#4A0E0E] text-center"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setTambulaLeaves(Math.floor(Math.random() * 27) + 1)}
+                    className="px-3 py-2 rounded-xl bg-[#6E1409] text-white text-xs font-black flex items-center gap-1 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>{pickLang(lang, 'नया अंक', 'Draw Count', 'નવો અંક')}</span>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-black text-[#5C3A21] block mb-1">
+                  {pickLang(lang, 'कार्य भाव (विषय):', 'Query House (Topic):', 'કાર્ય ભાવ (વિષય):')}
+                </label>
+                <select
+                  value={selectedCategoryId}
+                  onChange={(e) => setSelectedCategoryId(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-[#8C6239]/40 bg-[#FAF2E4] text-xs font-bold text-[#4A0E0E]"
+                >
+                  {questionCategories.map((c) => (
+                    <option key={c.id} value={c.id}>{c.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="p-2.5 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/25">
+                <div className="text-[10px] font-bold text-[#8C6239]">{pickLang(lang, 'तांबूल ग्रह', 'Tambula Ruler', 'તાંબૂલ ગ્રહ')}</div>
+                <div className="text-xs font-black text-[#6E1409]">{tRes.tambulaPlanet}</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/25">
+                <div className="text-[10px] font-bold text-[#8C6239]">{pickLang(lang, 'तांबूल राशि', 'Tambula Sign', 'તાંબૂલ રાશિ')}</div>
+                <div className="text-xs font-black text-[#4A0E0E]">{tRes.tambulaRashi}</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/25">
+                <div className="text-[10px] font-bold text-[#8C6239]">{pickLang(lang, 'लग्नेश', 'Lagnesh', 'લગ્નેશ')}</div>
+                <div className="text-xs font-black text-[#4A0E0E]">{tRes.lagnesh}</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#FAF2E4] border border-[#8C6239]/25">
+                <div className="text-[10px] font-bold text-[#8C6239]">{pickLang(lang, 'कार्येश', 'Karyesh', 'કાર્યેશ')}</div>
+                <div className="text-xs font-black text-[#4A0E0E]">{tRes.karyesh}</div>
+              </div>
+            </div>
+
+            <div className={`p-4 rounded-2xl border-2 space-y-2 ${tRes.isAuspicious ? 'bg-emerald-50 border-emerald-400' : 'bg-amber-50 border-amber-400'}`}>
+              <div className="text-sm font-black text-[#4A0E0E]">✨ {tRes.tajikaYogaName}</div>
+              <p className="text-xs sm:text-sm text-[#2C180C] font-medium leading-relaxed">{tRes.tajikaDetail}</p>
+              <p className="text-xs text-[#3E2714] pt-1 border-t border-black/10">🍃 {tRes.tambulaOmen}</p>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* HD Poster Modal */}
       <ShlokaPosterModal

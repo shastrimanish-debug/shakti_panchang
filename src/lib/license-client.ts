@@ -356,7 +356,18 @@ export function LicenseProvider({ children }: { children: ReactNode }) {
     const interval = setInterval(() => {
       void refresh();
     }, 60000);
-    return () => clearInterval(interval);
+    const handleResume = () => {
+      if (typeof document === "undefined" || document.visibilityState === "visible") {
+        void refresh();
+      }
+    };
+    window.addEventListener("focus", handleResume);
+    document.addEventListener("visibilitychange", handleResume);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", handleResume);
+      document.removeEventListener("visibilitychange", handleResume);
+    };
   }, [refresh]);
 
   const assertEntitled = useCallback(async () => {

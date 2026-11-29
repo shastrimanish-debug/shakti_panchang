@@ -7,6 +7,8 @@ import {
   Lock,
   ShieldCheck,
   AlertTriangle,
+  RefreshCw,
+  Users,
 } from "lucide-react";
 import { useLicense } from "@/lib/license-client";
 import { ZeroScrollPager } from './ZeroScrollPager';
@@ -30,12 +32,53 @@ export function SubscriptionModal({ isOpen, onClose, reason, locked }: Subscript
   const { language } = useLanguage();
   const cLang = (language || 'hi').slice(0, 2).toLowerCase();
   const dateLocale = cLang === 'en' ? 'en-US' : cLang === 'gu' ? 'gu-IN' : 'hi-IN';
-  const { status, activateAnnual, loading } = useLicense();
+  const { status, activateAnnual, refresh, loading } = useLicense();
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   if (!isOpen) return null;
+
+  const handleRecheck = async () => {
+    setIsRefreshing(true);
+    setError(null);
+    setSuccessMsg(null);
+    try {
+      const next = await refresh();
+      if (next.entitled && (next.kind === "lifetime" || next.kind === "annual")) {
+        setSuccessMsg(
+          pickL(
+            cLang,
+            "बधाई हो! आपका Google Play आजीवन VIP भुगतान सत्यापित हो गया।",
+            "Congratulations! Your Google Play Lifetime VIP purchase is verified.",
+            "અભિનંદન! તમારી Google Play આજીવન VIP ચુકવણી ચકાસાઈ ગઈ છે."
+          )
+        );
+        setTimeout(() => onClose(), 1100);
+      } else {
+        setError(
+          pickL(
+            cLang,
+            "अभी इस Google खाते पर सक्रिय भुगतान नहीं मिला। यदि परिवार के सदस्य ने अभी लिंक/UPI से भुगतान किया है, तो १० सेकंड बाद पुनः जांचें।",
+            "No active purchase found on this Google account yet. If a family member just paid via link/UPI, check again in 10 seconds.",
+            "હજી આ Google ખાતા પર સક્રિય ચુકવણી મળી નથી. જો પરિવારના સભ્યે હમણાં જ લિંક/UPI થી ચુકવણી કરી હોય, તો ૧૦ સેકન્ડ પછી ફરી તપાસો."
+          )
+        );
+      }
+    } catch {
+      setError(
+        pickL(
+          cLang,
+          "Google Play से स्थिति जांचने में त्रुटि हुई।",
+          "Could not verify status with Google Play.",
+          "Google Play થી સ્થિતિ તપાસવામાં ભૂલ આવી."
+        )
+      );
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   const handleActivate = async () => {
     setIsProcessing(true);
@@ -88,22 +131,22 @@ export function SubscriptionModal({ isOpen, onClose, reason, locked }: Subscript
   const unlockedFeatures = pickL(
     cLang,
     [
-      "📜 59-पृष्ठीय कुण्डली व महापत्रिका PDF (आजीवन)",
-      "💖 अष्टकूट 36-गुण मिलान पत्रिका व मंगलीक विचार",
-      "🔔 दैनिक पंचांग, राहुकाल, शुभ चौघड़िया व सुबह का उपाय",
-      "✨ हस्तरेखा, टैरो कार्ड, रत्न विचार व उमा दैवज्ञ परामर्श",
+      "📜 59-पृष्ठीय कुण्डली, महापत्रिका व Editable Report Studio (अपना लोगो)",
+      "🧭 भृगु नंदी नाड़ी, ताजिक वर्षफल, वेस्टर्न, 6 प्रश्न विद्या व Astro-Vastu",
+      "✨ फेंगशुई, ग्राफोलॉजी, DMIT, हस्तरेखा, टैरो, रत्न व 36-गुण मिलान",
+      "🌐 16 भाषाएँ • दैनिक पंचांग, राहुकाल, शुभ चौघड़िया व आजीवन अपडेट",
     ],
     [
-      "📜 59-Page Kundali & Mahapatrika PDF (Lifetime)",
-      "💖 Ashtakoot 36-Guna Matchmaking & Manglik Analysis",
-      "🔔 Daily Panchang, Rahu Kaal, Shubh Choghadiya & Morning Remedy",
-      "✨ Palmistry, Tarot Cards, Gemology & Uma Daivagya Consultation",
+      "📜 59-Page Kundali, Mahapatrika & Editable Report Studio (Custom Logo)",
+      "🧭 Bhrigu Nandi Nadi, Tajika Varshaphal, Western, 6 Horary & Astro-Vastu",
+      "✨ Feng Shui, Graphology, DMIT, Palmistry, Tarot, Gemology & 36-Guna Match",
+      "🌐 16 Languages • Daily Panchang, Rahu Kaal, Choghadiya & Lifetime Updates",
     ],
     [
-      "📜 59-પાનાની કુંડળી અને મહાપત્રિકા PDF (આજીવન)",
-      "💖 અષ્ટકૂટ 36-ગુણ મિલાન પત્રિકા અને માંગલિક વિચાર",
-      "🔔 દૈનિક પંચાંગ, રાહુકાળ, શુભ ચોઘડિયા અને સવારનો ઉપાય",
-      "✨ હસ્તરેખા, ટેરો કાર્ડ, રત્ન વિચાર અને ઉમા દૈવજ્ઞ પરામર્શ",
+      "📜 59-પાનાની કુંડળી, મહાપત્રિકા અને Editable Report Studio (પોતાનો લોગો)",
+      "🧭 ભૃગુ નંદી નાડી, તાજિક વર્ષફળ, વેસ્ટર્ન, 6 પ્રશ્ન વિદ્યા અને Astro-Vastu",
+      "✨ ફેંગશુઈ, ગ્રાફોલોજી, DMIT, હસ્તરેખા, ટેરો, રત્ન અને 36-ગુણ મિલાન",
+      "🌐 16 ભાષાઓ • દૈનિક પંચાંગ, રાહુકાળ, શુભ ચોઘડિયા અને આજીવન અપડેટ",
     ]
   );
 
@@ -338,14 +381,68 @@ export function SubscriptionModal({ isOpen, onClose, reason, locked }: Subscript
                         "Google Play પર ₹99 / $1 આજીવન મેળવો"
                       )}
                 </button>
-                <p className="text-[11px] text-[#735133] leading-relaxed">
-                  {pickL(
-                    cLang,
-                    "७ दिन पूरे ऐप का निःशुल्क आनंद लें। उसके बाद एकमुश्त ₹99 / $1 आजीवन सदस्यता Google Play से प्राप्त करें।",
-                    "Enjoy full access free for 7 days, then unlock permanently for a one-time ₹99 / $1 fee via Google Play.",
-                    "૭ દિવસ સંપૂર્ણ એપનો નિઃશુલ્ક આનંદ માણો. ત્યારબાદ એકવાર ₹99 / $1 આજીવન સભ્યપદ Google Play થી મેળવો."
-                  )}
-                </p>
+
+                {/* Family / No-UPI Google Play Checkout Helper */}
+                <div className="rounded-xl border border-[#B56A00]/35 bg-[#FDF7EC] p-2.5 space-y-1.5 text-left">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#5C3A21]">
+                    <Users className="w-3.5 h-3.5 text-[#B56A00] shrink-0" />
+                    <span>
+                      {pickL(
+                        cLang,
+                        "इस फ़ोन में UPI नहीं है? दूसरे फ़ोन से ऐसे भुगतान करें:",
+                        "No UPI on this phone? Pay easily from a family member's phone:",
+                        "આ ફોનમાં UPI નથી? પરિવારના બીજા ફોનથી આ રીતે ચુકવણી કરો:"
+                      )}
+                    </span>
+                  </div>
+                  <ol className="list-decimal pl-4 space-y-1 text-[10.5px] text-[#5C3A21] leading-snug">
+                    <li>
+                      {pickL(
+                        cLang,
+                        "ऊपर बटन दबाएँ → Google Play में 'Pay with UPI ID' चुनकर बेटे/परिवार की UPI ID डालें (उनके फ़ोन पर रिक्वेस्ट जाएगी)।",
+                        "Tap the button above → choose 'Pay with UPI ID' in Google Play and enter a family member's UPI ID.",
+                        "ઉપર બટન દબાવો → Google Play માં 'Pay with UPI ID' પસંદ કરી પરિવારની UPI ID નાખો."
+                      )}
+                    </li>
+                    <li>
+                      {pickL(
+                        cLang,
+                        "या 'Ask someone else to pay' चुनकर Google Play का पेमेंट लिंक WhatsApp पर भेजें।",
+                        "Or select 'Ask someone else to pay' in Google Play to share a payment link on WhatsApp.",
+                        "અથવા 'Ask someone else to pay' પસંદ કરી Google Play ની પેમેન્ટ લિંક WhatsApp પર મોકલો."
+                      )}
+                    </li>
+                    <li>
+                      {pickL(
+                        cLang,
+                        "या दूसरे फ़ोन से ₹100 का Google Play Redeem Code लेकर यहाँ 'Redeem code' में डालें।",
+                        "Or buy a ₹100 Google Play Gift Code from another phone and enter it under 'Redeem code'.",
+                        "અથવા બીજા ફોનથી ₹100 નો Google Play Redeem Code લઈને 'Redeem code' માં દાખલ કરો."
+                      )}
+                    </li>
+                  </ol>
+                </div>
+
+                {/* Recheck / Restore Purchase button */}
+                <button
+                  type="button"
+                  onClick={handleRecheck}
+                  disabled={isRefreshing || isProcessing}
+                  className="w-full py-2 px-3 rounded-xl border border-[#8C6239]/40 bg-[#FAF2E4] hover:bg-[#F1E2C9] text-[#5C3A21] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 text-[#B56A00] ${isRefreshing ? "animate-spin" : ""}`} />
+                  <span>
+                    {isRefreshing
+                      ? pickL(cLang, "सदस्यता जांची जा रही है...", "Checking Google Play...", "સભ્યપદ તપાસાઈ રહ્યું છે...")
+                      : pickL(
+                          cLang,
+                          "पहले भुगतान किया है / लिंक से भुगतान पूरा हुआ? पुनः जांचें",
+                          "Already paid / family payment done? Restore & Verify",
+                          "પહેલાં ચુકવણી કરી છે / લિંકથી ચુકવણી થઈ ગઈ? ફરી તપાસો"
+                        )}
+                  </span>
+                </button>
+
                 {error && (
                   <p className="text-[11px] text-red-700 font-bold bg-red-50 p-2 rounded-lg border border-red-200">
                     {error}

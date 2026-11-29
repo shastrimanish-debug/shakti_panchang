@@ -5,7 +5,7 @@ import en from './locales/en.json';
 import hi from './locales/hi.json';
 import gu from './locales/gu.json';
 import { mr } from './locales/mr';
-import { bn, ta, te, kn, ml, pa, or } from './locales/regional';
+import { bn, ta, te, kn, ml, pa, or, sa, ne, as, ur, es } from './locales/regional';
 
 export interface LanguageOption {
   code: string;
@@ -27,7 +27,12 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
   { code: 'kn', name: 'Kannada', nativeName: 'ಕನ್ನಡ', script: 'Kannada', region: 'Karnataka', flag: '🇮🇳' },
   { code: 'ml', name: 'Malayalam', nativeName: 'മലയാളം', script: 'Malayalam', region: 'Kerala / Gulf', flag: '🇮🇳' },
   { code: 'pa', name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ', script: 'Gurmukhi', region: 'Punjab / Canada / UK', flag: '🇮🇳' },
-  { code: 'or', name: 'Odia', nativeName: 'ଓଡ଼િଆ', script: 'Odia', region: 'Odisha', flag: '🇮🇳' },
+  { code: 'or', name: 'Odia', nativeName: 'ଓଡ଼ିଆ', script: 'Odia', region: 'Odisha', flag: '🇮🇳' },
+  { code: 'sa', name: 'Sanskrit', nativeName: 'संस्कृतम्', script: 'Devanagari', region: 'Vedic / Classical India', flag: '🕉️' },
+  { code: 'ne', name: 'Nepali', nativeName: 'नेपाली', script: 'Devanagari', region: 'Nepal / Darjeeling / Sikkim', flag: '🇳🇵' },
+  { code: 'as', name: 'Assamese', nativeName: 'অসমীয়া', script: 'Assamese', region: 'Assam / North-East India', flag: '🇮🇳' },
+  { code: 'ur', name: 'Urdu', nativeName: 'اردو', script: 'Nastaliq', region: 'India / Global', flag: '🌐' },
+  { code: 'es', name: 'Spanish', nativeName: 'Español', script: 'Latin', region: 'Global / Americas / Europe', flag: '🇪🇸' },
 ];
 
 const STORAGE_KEY = 'shakti_app_language';
@@ -55,6 +60,11 @@ const resources = {
   ml: { translation: ml },
   pa: { translation: pa },
   or: { translation: or },
+  sa: { translation: sa },
+  ne: { translation: ne },
+  as: { translation: as },
+  ur: { translation: ur },
+  es: { translation: es },
 };
 
 i18n
@@ -75,6 +85,11 @@ i18n
       ml: ['ml', 'en'],
       pa: ['pa', 'en'],
       or: ['or', 'en'],
+      sa: ['sa', 'hi', 'en'],
+      ne: ['ne', 'hi', 'en'],
+      as: ['as', 'bn', 'en'],
+      ur: ['ur', 'en'],
+      es: ['es', 'en'],
     },
     interpolation: {
       escapeValue: false, // React already does escaping

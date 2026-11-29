@@ -51,7 +51,7 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
                 {t('common.selectLanguageModalTitle', 'Choose Language / भाषा चुनें')}
               </h3>
               <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                {t('common.selectLanguageModalSubtitle', '10+ Regional & Global NRI Languages Supported')}
+                {t('common.selectLanguageModalSubtitle', '16 Indian & Global Languages Supported')}
               </p>
             </div>
           </div>

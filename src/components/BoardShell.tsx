@@ -505,6 +505,11 @@ const JYOTISH_CHILD_TABS = new Set([
   "gemology",
   "face_reading",
   "iching",
+  "astro_vastu",
+  "feng_shui",
+  "graphology",
+  "dmit",
+  "report_studio",
 ]);
 
 const BHAKTI_CHILD_TABS = new Set([
@@ -708,7 +713,7 @@ const SERVICE_GROUPS: { key: string; title: Record<string, string>; ids: string[
       pa: "ਜੋਤਿਸ਼ ਅਤੇ ਉਪਾਅ",
       or: "ଜ୍ୟୋତିଷ ଓ ପ୍ରତିକାର",
     },
-    ids: ["kundali", "milan", "prashna", "sadesati", "lal_kitab", "ravan_sanhita", "saral", "shastrokt", "sabar", "numerology", "gemology", "jain_mantras"],
+    ids: ["kundali", "milan", "report_studio", "prashna", "sadesati", "lal_kitab", "ravan_sanhita", "saral", "shastrokt", "sabar", "numerology", "gemology", "jain_mantras"],
   },
   {
     key: "bhakti",
@@ -742,7 +747,7 @@ const SERVICE_GROUPS: { key: string; title: Record<string, string>; ids: string[
       pa: "ਦਰਸ਼ਨ",
       or: "ଦର୍ଶନ",
     },
-    ids: ["palmistry", "tarot", "face_reading", "iching"],
+    ids: ["palmistry", "tarot", "face_reading", "iching", "astro_vastu", "feng_shui", "graphology", "dmit"],
   },
 ];
 

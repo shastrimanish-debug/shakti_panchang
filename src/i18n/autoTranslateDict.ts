@@ -219,6 +219,11 @@ export const PROTECTED_LANGUAGE_NAMES = new Set<string>([
   'ਪੰਜਾਬੀ',
   'ଓଡ଼ିଆ',
   'ଓଡ଼િଆ',
+  'संस्कृतम्',
+  'नेपाली',
+  'অসমীয়া',
+  'اردو',
+  'Español',
 ]);
 
 const DEVANAGARI_DIGITS = '०१२३४५६७८९';
@@ -241,7 +246,7 @@ export function tryInstantLocalTranslate(raw: string, targetLang: string): strin
     if (lang === 'gu') {
       return trimmed.replace(/[०-९]/g, (d) => GUJARATI_DIGITS[DEVANAGARI_DIGITS.indexOf(d)] || d);
     }
-    if (lang !== 'hi' && lang !== 'mr') {
+    if (lang !== 'hi' && lang !== 'mr' && lang !== 'sa' && lang !== 'ne') {
       return trimmed.replace(/[०-९]/g, (d) => String(DEVANAGARI_DIGITS.indexOf(d)));
     }
   }

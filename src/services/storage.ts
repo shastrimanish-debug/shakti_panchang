@@ -738,6 +738,10 @@ export interface AstrologerBranding {
   city: string;
   sansthan?: string;
   specialization?: string;
+  logoDataUrl?: string;
+  website?: string;
+  email?: string;
+  footerNote?: string;
 }
 
 const STORAGE_KEY_BRANDING = 'shakti_astrologer_branding_v1';
@@ -755,6 +759,10 @@ export function getAstrologerBranding(): AstrologerBranding {
     city: '',
     sansthan: '',
     specialization: 'जन्म पत्रिका, विवाह मेलापक, वास्तु एवं अनुष्ठान',
+    logoDataUrl: '',
+    website: '',
+    email: '',
+    footerNote: '',
   };
 }
 
@@ -762,6 +770,55 @@ export function saveAstrologerBranding(branding: AstrologerBranding): void {
   try {
     localStorage.setItem(STORAGE_KEY_BRANDING, JSON.stringify(branding));
   } catch {}
+}
+
+export interface EditableReportChapter {
+  id: string;
+  title: string;
+  category: string;
+  enabled: boolean;
+  content: string;
+}
+
+export interface SavedClientReportDraft {
+  id: string;
+  clientName: string;
+  reportTitle: string;
+  birthSummary: string;
+  language: string;
+  updatedAt: string;
+  chapters: EditableReportChapter[];
+}
+
+const STORAGE_KEY_CLIENT_REPORTS = 'shakti_client_report_drafts_v1';
+
+export function getSavedClientReportDrafts(): SavedClientReportDraft[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_CLIENT_REPORTS);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {}
+  return [];
+}
+
+export function saveClientReportDraft(draft: SavedClientReportDraft): SavedClientReportDraft[] {
+  const existing = getSavedClientReportDrafts();
+  const filtered = existing.filter((d) => d.id !== draft.id);
+  const next = [draft, ...filtered].slice(0, 25);
+  try {
+    localStorage.setItem(STORAGE_KEY_CLIENT_REPORTS, JSON.stringify(next));
+  } catch {}
+  return next;
+}
+
+export function deleteClientReportDraft(id: string): SavedClientReportDraft[] {
+  const next = getSavedClientReportDrafts().filter((d) => d.id !== id);
+  try {
+    localStorage.setItem(STORAGE_KEY_CLIENT_REPORTS, JSON.stringify(next));
+  } catch {}
+  return next;
 }
 
 // -------------------------------------------------------------

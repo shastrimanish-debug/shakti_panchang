@@ -48,6 +48,11 @@ const LANG_FULL_NAMES: Record<string, string> = {
   ml: 'Malayalam',
   pa: 'Punjabi',
   or: 'Odia',
+  sa: 'Sanskrit',
+  ne: 'Nepali',
+  as: 'Assamese',
+  ur: 'Urdu',
+  es: 'Spanish',
 };
 
 const MAX_CACHE_ENTRIES = 2500;
@@ -186,8 +191,8 @@ export function needsAutoTranslation(text: string, targetLang: string): boolean 
   if (!trimmed || trimmed.length < 1) return false;
   if (!DEVANAGARI_RE.test(trimmed)) return false;
   if (isSacredSanskritOrProtected(trimmed)) return false;
-  if (lang === 'mr') {
-    // Only translate Hindi sentences into Marathi; leave native Marathi alone
+  if (lang === 'mr' || lang === 'ne' || lang === 'sa') {
+    // Only translate Hindi prose into Marathi/Nepali/Sanskrit; leave native text & pure Sanskrit alone
     return HINDI_ONLY_MARKERS_RE.test(trimmed);
   }
   return true;

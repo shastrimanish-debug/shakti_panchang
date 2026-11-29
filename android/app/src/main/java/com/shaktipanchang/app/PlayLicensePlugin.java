@@ -181,9 +181,18 @@ public class PlayLicensePlugin extends Plugin implements PurchasesUpdatedListene
                         }
                     }
                 }
-                playLifetime = hasInApp;
-                playOwned = hasInApp || foundSubs;
-                savePlayCache(playOwned, playLifetime);
+                boolean bothSucceeded =
+                    inappResult.getResponseCode() == BillingClient.BillingResponseCode.OK
+                    && subsResult.getResponseCode() == BillingClient.BillingResponseCode.OK;
+                if (hasInApp || foundSubs) {
+                    playLifetime = hasInApp;
+                    playOwned = true;
+                    savePlayCache(playOwned, playLifetime);
+                } else if (bothSucceeded) {
+                    playLifetime = false;
+                    playOwned = false;
+                    savePlayCache(false, false);
+                }
                 then.run();
             });
         });

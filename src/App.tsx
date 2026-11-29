@@ -40,6 +40,11 @@ const TarotView = React.lazy(() => import('./components/TarotView').then((m) => 
 const GemologyView = React.lazy(() => import('./components/GemologyView').then((m) => ({ default: m.GemologyView })));
 const FaceReadingView = React.lazy(() => import('./components/FaceReadingView').then((m) => ({ default: m.FaceReadingView })));
 const IChingView = React.lazy(() => import('./components/IChingView').then((m) => ({ default: m.IChingView })));
+const AstroVastuView = React.lazy(() => import('./components/AstroVastuView').then((m) => ({ default: m.AstroVastuView })));
+const FengShuiView = React.lazy(() => import('./components/FengShuiView').then((m) => ({ default: m.FengShuiView })));
+const GraphologyView = React.lazy(() => import('./components/GraphologyView').then((m) => ({ default: m.GraphologyView })));
+const DmitView = React.lazy(() => import('./components/DmitView').then((m) => ({ default: m.DmitView })));
+const ClientReportStudioView = React.lazy(() => import('./components/ClientReportStudioView').then((m) => ({ default: m.ClientReportStudioView })));
 const DevtaArpanView = React.lazy(() => import('./components/DevtaArpanView').then((m) => ({ default: m.DevtaArpanView })));
 const ShivTantraView = React.lazy(() => import('./components/ShivTantraView').then((m) => ({ default: m.ShivTantraView })));
 const DailyRashifalView = React.lazy(() => import('./components/DailyRashifalView').then((m) => ({ default: m.DailyRashifalView })));
@@ -1137,6 +1142,40 @@ export function App() {
                 onPrevChapter={handlePrevPage}
                 onNextChapter={handleNextPage}
               />
+            )}
+
+            {activeTab === 'astro_vastu' && (
+              <div className="flex-1 min-h-0 w-full overflow-y-auto overscroll-contain p-2.5 sm:p-4 pb-20">
+                <AstroVastuView activeKundali={activeKundali} />
+              </div>
+            )}
+
+            {activeTab === 'feng_shui' && (
+              <div className="flex-1 min-h-0 w-full overflow-y-auto overscroll-contain p-2.5 sm:p-4 pb-20">
+                <FengShuiView />
+              </div>
+            )}
+
+            {activeTab === 'graphology' && (
+              <div className="flex-1 min-h-0 w-full overflow-y-auto overscroll-contain p-2.5 sm:p-4 pb-20">
+                <GraphologyView />
+              </div>
+            )}
+
+            {activeTab === 'dmit' && (
+              <div className="flex-1 min-h-0 w-full overflow-y-auto overscroll-contain p-2.5 sm:p-4 pb-20">
+                <DmitView />
+              </div>
+            )}
+
+            {activeTab === 'report_studio' && (
+              <div className="flex-1 min-h-0 w-full overflow-y-auto overscroll-contain p-2.5 sm:p-4 pb-20">
+                <ClientReportStudioView
+                  activeKundali={activeKundali}
+                  onOpenBrandingModal={() => setIsBrandingModalOpen(true)}
+                  onOpenLanguageModal={() => setIsLanguageModalOpen(true)}
+                />
+              </div>
             )}
 
             {activeTab === 'devta_arpan' && (

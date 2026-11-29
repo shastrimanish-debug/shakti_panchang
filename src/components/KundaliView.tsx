@@ -40,6 +40,7 @@ import { JaiminiPanel } from './JaiminiPanel';
 import { Vedic3DKundaliView } from './Vedic3DKundaliView';
 import { LalKitabUpayListView } from './LalKitabUpayListView';
 import { PrashnaJyotishPanel } from './PrashnaJyotishPanel';
+import { AdvancedAstrologyPanel } from './AdvancedAstrologyPanel';
 import { ShlokaPosterModal, ShlokaPosterData } from './ShlokaPosterModal';
 import { UpayParchiModal } from './UpayParchiModal';
 import { VedicDatePickerModal, VedicTimePickerModal } from './VedicDateTimePickerModals';
@@ -205,7 +206,7 @@ interface KundaliViewProps {
   onOpenUmaModal?: () => void;
   onOpenBrandingModal?: () => void;
   onNavigateTab?: (tab: string) => void;
-  initialSubTab?: 'chart' | 'dasha' | 'milan' | 'prashna' | 'remedies' | 'phalit' | 'sadesati';
+  initialSubTab?: 'chart' | 'dasha' | 'milan' | 'prashna' | 'remedies' | 'phalit' | 'sadesati' | 'advanced_modalities';
 }
 
 export const KundaliView: React.FC<KundaliViewProps> = ({
@@ -224,7 +225,7 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
   const L = (hi: string, en: string, gu: string) =>
     langCode === 'en' ? en : langCode === 'gu' ? gu : hi;
   // Active Sub-Tab
-  const [kundaliTab, setKundaliTab] = useState<'chart' | 'cosmic_3d' | 'dasha' | 'milan' | 'prashna' | 'remedies' | 'phalit' | 'sadesati' | 'kp_ashtakvarga'>(
+  const [kundaliTab, setKundaliTab] = useState<'chart' | 'cosmic_3d' | 'dasha' | 'milan' | 'prashna' | 'remedies' | 'phalit' | 'sadesati' | 'kp_ashtakvarga' | 'advanced_modalities'>(
     initialSubTab || 'chart'
   );
 
@@ -1374,7 +1375,8 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
           { id: 'milan', label: t('kundali.tabMilan', 'कुंडली मिलान'), icon: Heart },
           { id: 'sadesati', label: t('kundali.tabSadeSati', 'साढ़े साती'), icon: Compass },
           { id: 'kp_ashtakvarga', label: t('kundali.tabKp', 'केपी व अष्टकवर्ग'), icon: Zap },
-          { id: 'prashna', label: t('kundali.tabPrashna', 'प्रश्न कुंडली'), icon: HelpCircle },
+          { id: 'advanced_modalities', label: L('नाड़ी • वर्षफल • वेस्टर्न', 'Nadi • Varshaphal • Western', 'નાડી • વર્ષફળ • વેસ્ટર્ન'), icon: Sparkles },
+          { id: 'prashna', label: t('kundali.tabPrashna', 'प्रश्न कुंडली (6 विधियाँ)'), icon: HelpCircle },
           { id: 'remedies', label: t('kundali.tabRemedies', 'वैदिक उपाय व रत्न'), icon: Shield },
         ].map((tab, idx) => {
           const Icon = tab.icon;
@@ -3582,6 +3584,11 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
 
           <LalKitabUpayListView onAskUma={() => onOpenUmaModal?.()} />
         </div>
+      )}
+
+      {/* Tab: Advanced Modalities (Bhrigu Nandi Nadi • Tajika Varshaphal • Western Tropical) */}
+      {kundaliTab === 'advanced_modalities' && k && (
+        <AdvancedAstrologyPanel kundali={k} />
       )}
 
       {/* HD Vivah Milan Poster Card Modal */}

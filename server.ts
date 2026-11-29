@@ -178,6 +178,11 @@ async function startServer() {
     ml: "Malayalam",
     pa: "Punjabi",
     or: "Odia",
+    sa: "Sanskrit",
+    ne: "Nepali",
+    as: "Assamese",
+    ur: "Urdu",
+    es: "Spanish",
   };
 
   app.post("/api/translate", async (req: Request, res: Response) => {

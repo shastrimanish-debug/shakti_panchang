@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   User,
   Phone,
@@ -10,6 +10,9 @@ import {
   Award,
   Share2,
   FileText,
+  ImagePlus,
+  Trash2,
+  Globe,
 } from 'lucide-react';
 import {
   AstrologerBranding,
@@ -42,6 +45,7 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
   const cLang = (language || 'hi').slice(0, 2).toLowerCase();
   const [branding, setBranding] = useState<AstrologerBranding>(() => getAstrologerBranding());
   const [showSavedToast, setShowSavedToast] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -50,6 +54,38 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const src = typeof reader.result === 'string' ? reader.result : '';
+      if (!src) return;
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 220;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(40, Math.round(img.width * scale));
+        const h = Math.max(40, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const resized = canvas.toDataURL('image/png', 0.9);
+          setBranding((prev) => ({ ...prev, logoDataUrl: resized, enabled: true }));
+        } else {
+          setBranding((prev) => ({ ...prev, logoDataUrl: src, enabled: true }));
+        }
+      };
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   const handleSave = () => {
     saveAstrologerBranding(branding);
@@ -272,6 +308,77 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
                 className="w-full px-3 py-2 text-xs bg-[#FAF2E4] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
               />
             </div>
+
+            {/* Custom Logo Upload + Website / Email */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <div className="p-2.5 rounded-xl bg-[#F4E8D1] border border-[#8C6239]/40 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  {branding.logoDataUrl ? (
+                    <img
+                      src={branding.logoDataUrl}
+                      alt="Logo"
+                      className="w-10 h-10 rounded-lg object-cover border border-[#B56A00] bg-white shrink-0"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-lg bg-[#FAF2E4] border border-dashed border-[#8C6239]/50 flex items-center justify-center text-[#8C6239] shrink-0">
+                      <ImagePlus className="w-4 h-4" />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold text-[#5C3A21] truncate">
+                      {pickL(cLang, 'आपका लोगो (Custom Logo)', 'Your Brand Logo', 'તમારો લોગો')}
+                    </div>
+                    <div className="text-[10px] text-[#735133]">
+                      {pickL(cLang, 'PDF कवर व हेडर पर दिखेगा', 'Shown on PDF cover & cards', 'PDF કવર પર દેખાશે')}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => logoInputRef.current?.click()}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#5C3A21] text-white text-[10px] font-bold cursor-pointer hover:bg-[#462B17]"
+                  >
+                    {branding.logoDataUrl
+                      ? pickL(cLang, 'बदलें', 'Change', 'બદલો')
+                      : pickL(cLang, 'अपलोड', 'Upload', 'અપલોડ')}
+                  </button>
+                  {branding.logoDataUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setBranding({ ...branding, logoDataUrl: '' })}
+                      className="p-1.5 rounded-lg bg-rose-100 text-rose-700 cursor-pointer hover:bg-rose-200"
+                      aria-label="Remove logo"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#5C3A21] mb-1">
+                  {pickL(cLang, 'वेबसाइट / ईमेल (वैकल्पिक):', 'Website / Email (Optional):', 'વેબસાઇટ / ઇમેઇલ:')}
+                </label>
+                <div className="relative">
+                  <Globe className="w-4 h-4 text-[#8C6239] absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    value={branding.website || ''}
+                    onChange={(e) => setBranding({ ...branding, website: e.target.value })}
+                    placeholder="www.yourjyotish.in / email"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF2E4] border border-[#8C6239]/40 rounded-lg text-[#3E2714] focus:outline-hidden focus:border-[#B56A00]"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Live Preview Card */}
@@ -294,9 +401,17 @@ export const AstrologerBrandingModal: React.FC<AstrologerBrandingModalProps> = (
                 : 'bg-stone-100 border-stone-300 opacity-60'
             }`}>
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-full bg-[#5C3A21] border border-[#FFD88A] flex items-center justify-center text-[#FFD88A] shrink-0 font-granth font-bold text-sm shadow-xs">
-                  {branding.name ? branding.name.charAt(0) : pickL(cLang, 'शा', 'S', 'શા')}
-                </div>
+                {branding.logoDataUrl ? (
+                  <img
+                    src={branding.logoDataUrl}
+                    alt="Astrologer Logo"
+                    className="w-11 h-11 rounded-full object-cover border-2 border-[#B56A00] bg-white shrink-0 shadow-xs"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-[#5C3A21] border border-[#FFD88A] flex items-center justify-center text-[#FFD88A] shrink-0 font-granth font-bold text-sm shadow-xs">
+                    {branding.name ? branding.name.charAt(0) : pickL(cLang, 'शा', 'S', 'શા')}
+                  </div>
+                )}
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-bold text-[#5C3A21] flex items-center gap-1.5 flex-wrap">
                     <span>
