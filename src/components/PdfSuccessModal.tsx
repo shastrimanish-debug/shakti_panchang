@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   CheckCircle2,
   Download,
@@ -40,6 +40,17 @@ export const PdfSuccessModal: React.FC<PdfSuccessModalProps> = ({ info, onClose 
   const { language } = useLanguage();
   const [viewMode, setViewMode] = useState<'info' | 'reader'>('info');
   const [downloadSuccessMsg, setDownloadSuccessMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!info || !info.isOpen) return;
+    const onBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      onClose();
+    };
+    window.addEventListener('shakti-hardware-back', onBack);
+    return () => window.removeEventListener('shakti-hardware-back', onBack);
+  }, [info, onClose]);
 
   if (!info || !info.isOpen) return null;
 
@@ -127,31 +138,45 @@ export const PdfSuccessModal: React.FC<PdfSuccessModalProps> = ({ info, onClose 
   const fileSizeMb = info.blob ? (info.blob.size / (1024 * 1024)).toFixed(1) : '8.5';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div
         className={`bg-[#FAF2E4] border-2 border-[#8C6239] rounded-2xl shadow-2xl overflow-hidden text-[#5C3A21] flex flex-col max-h-[92dvh] transition-all duration-300 ${
           viewMode === 'reader' ? 'max-w-4xl w-full h-[90dvh]' : 'max-w-xl w-full'
         }`}
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="bg-gradient-to-r from-[#5C3A21] to-[#3B1F0E] text-[#FAF2E4] p-3.5 sm:p-4 flex items-center justify-between border-b border-[#8C6239] shrink-0">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-            <div>
-              <h3 className="font-bold font-granth text-sm sm:text-base text-[#FAF2E4]">
-                {pickL(
-                  language,
-                  '॥ PDF महा-पत्रिका सफलतापूर्वक तैयार है ॥',
-                  'PDF Report Generated Successfully',
-                  '॥ PDF મહા-પત્રિકા સફળતાપૂર્વક તૈયાર છે ॥'
-                )}
-              </h3>
-              <p className="text-[11px] text-[#D9C4A9]">
-                {info.title} • {info.pageCount} {pickL(language, 'पृष्ठ', 'pages', 'પાના')} • {fileSizeMb} MB
-              </p>
+        {/* Header (Mobile-safe 2-row on small phones so Close button never overflows) */}
+        <div className="bg-gradient-to-r from-[#5C3A21] to-[#3B1F0E] text-[#FAF2E4] p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#8C6239] shrink-0">
+          <div className="flex items-center justify-between gap-2 min-w-0 flex-1">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <h3 className="font-bold font-granth text-sm sm:text-base text-[#FAF2E4] truncate">
+                  {pickL(
+                    language,
+                    '॥ PDF महा-पत्रिका सफलतापूर्वक तैयार है ॥',
+                    'PDF Report Generated Successfully',
+                    '॥ PDF મહા-પત્રિકા સફળતાપૂર્વક તૈયાર છે ॥'
+                  )}
+                </h3>
+                <p className="text-[11px] text-[#D9C4A9] truncate">
+                  {info.title} • {info.pageCount} {pickL(language, 'पृष्ठ', 'pages', 'પાના')} • {fileSizeMb} MB
+                </p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="sm:hidden p-1.5 rounded-full bg-black/25 hover:bg-[#462B17] text-[#D9C4A9] hover:text-white transition cursor-pointer shrink-0"
+              aria-label={pickL(language, 'बंद करें', 'Close', 'બંધ કરો')}
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
             {/* View Mode Switcher */}
             <div className="flex bg-[#2C180C] p-0.5 rounded-lg border border-[#8C6239]/60 text-xs">
               <button
@@ -176,8 +201,9 @@ export const PdfSuccessModal: React.FC<PdfSuccessModalProps> = ({ info, onClose 
             </div>
 
             <button
+              type="button"
               onClick={onClose}
-              className="p-1 rounded-full hover:bg-[#462B17] text-[#D9C4A9] hover:text-white transition cursor-pointer"
+              className="hidden sm:inline-flex p-1 rounded-full hover:bg-[#462B17] text-[#D9C4A9] hover:text-white transition cursor-pointer shrink-0"
               title={pickL(language, 'बंद करें', 'Close', 'બંધ કરો')}
             >
               <X className="w-5 h-5" />

@@ -45,21 +45,21 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#7A1D1D] via-[#942626] to-[#5C1414] text-[#FAF2E4] px-5 py-4 flex items-center justify-between border-b border-[#D4AF37]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#D4AF37] text-[#2C0A0A] flex items-center justify-center font-black text-lg shadow-sm">
+        <div className="bg-gradient-to-r from-[#7A1D1D] via-[#942626] to-[#5C1414] text-[#FAF2E4] px-4 py-3.5 flex items-center justify-between gap-2 border-b border-[#D4AF37] shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="w-9 h-9 rounded-xl bg-[#D4AF37] text-[#2C0A0A] flex items-center justify-center font-black text-lg shadow-sm shrink-0">
               卐
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-granth text-base sm:text-lg font-black text-[#FFD88A]">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center flex-wrap gap-1.5">
+                <h3 className="font-granth text-sm sm:text-lg font-black text-[#FFD88A] truncate">
                   {pickL(cLang, 'नवीनतम अपडेट्स व रिलीज़ नोट्स', 'Latest Updates & Release Notes', 'નવીનતમ અપડેટ્સ અને રિલીઝ નોટ્સ')}
                 </h3>
-                <span className="px-2 py-0.2 rounded-full text-[10px] font-bold bg-[#D4AF37] text-[#2C0A0A]">
+                <span className="px-2 py-0.2 rounded-full text-[10px] font-bold bg-[#D4AF37] text-[#2C0A0A] shrink-0">
                   v{CURRENT_RELEASE.version} (Code {CURRENT_RELEASE.versionCode})
                 </span>
               </div>
-              <p className="text-[11px] text-[#F5ECE0]/90 font-serif">
+              <p className="text-[11px] text-[#F5ECE0]/90 font-serif truncate">
                 {pickL(
                   cLang,
                   'सनातन शक्ति पंचांग का नवीनतम संस्करण विवरण',
@@ -71,8 +71,10 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-amber-200 hover:text-white rounded-lg transition hover:bg-black/20 cursor-pointer"
+            className="p-1.5 text-amber-200 hover:text-white rounded-lg transition hover:bg-black/20 cursor-pointer shrink-0"
+            aria-label={pickL(cLang, 'बंद करें', 'Close', 'બંધ કરો')}
           >
             <X className="w-5 h-5" />
           </button>

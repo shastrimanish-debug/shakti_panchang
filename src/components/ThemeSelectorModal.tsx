@@ -60,30 +60,34 @@ export const ThemeSelectorModal: React.FC<ThemeSelectorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div
         className="w-full max-w-xl max-h-[92vh] flex flex-col rounded-3xl overflow-hidden shadow-2xl border border-amber-300/80 bg-gradient-to-b from-[#FFFDF9] via-[#FFF9EE] to-[#FFF4DE] dark:from-[#1F140D] dark:to-[#170E08] text-[#3E2714] dark:text-[#FAF2E4]"
         style={{ color: '#3E2714' }}
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div
           style={{ backgroundColor: '#5C2D11', color: '#FFFFFF' }}
-          className="bx-modal-dark-head p-3.5 sm:p-4 border-b border-amber-200/90 bg-gradient-to-r from-[#5C2D11] via-[#7A3E18] to-[#5C2D11] flex items-center justify-between shrink-0"
+          className="bx-modal-dark-head p-3.5 sm:p-4 border-b border-amber-200/90 bg-gradient-to-r from-[#5C2D11] via-[#7A3E18] to-[#5C2D11] flex items-center justify-between gap-2 shrink-0"
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <div className="w-9 h-9 rounded-2xl bg-white/15 border border-amber-300/40 flex items-center justify-center shadow-inner shrink-0">
               <Palette className="w-5 h-5 text-amber-200" />
             </div>
-            <div>
-              <h3 className="font-granth font-black text-sm sm:text-base tracking-wide flex items-center gap-1.5" style={{ color: '#FFFDF5' }}>
-                <span>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-granth font-black text-sm sm:text-base tracking-wide flex items-center flex-wrap gap-1.5" style={{ color: '#FFFDF5' }}>
+                <span className="truncate">
                   {lang === 'en'
                     ? 'Sacred Themes (9 Devotional Palettes)'
                     : lang === 'gu'
                     ? 'પાવન ભક્તિમય પ્રકાશ થીમ્સ'
                     : 'पावन भक्तिमय प्रकाश थीम (९ दिव्य रंग)'}
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/30 font-sans font-bold" style={{ color: '#FDE68A' }}>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/30 font-sans font-bold shrink-0" style={{ color: '#FDE68A' }}>
                   {lang === 'en' ? 'Live Preview' : lang === 'gu' ? 'લાઇવ પ્રિવ્યુ' : 'लाइव पूर्वावलोकन'}
                 </span>
               </h3>

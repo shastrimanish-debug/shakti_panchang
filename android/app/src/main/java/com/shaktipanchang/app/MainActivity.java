@@ -10,6 +10,7 @@ import android.view.View;
 import android.webkit.WebView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.SystemBarStyle;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -89,6 +90,34 @@ public class MainActivity extends BridgeActivity {
                 requestPermissions(needed.toArray(new String[0]), 4101);
             }
         }
+
+        // Route Android hardware/gesture Back press into WebView so open modals, pickers,
+        // drawers, and sub-screens return cleanly instead of exiting the app.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView webView = null;
+                try {
+                    if (getBridge() != null) {
+                        webView = getBridge().getWebView();
+                    }
+                } catch (Throwable ignored) {
+                    webView = null;
+                }
+                if (webView == null) {
+                    moveTaskToBack(true);
+                    return;
+                }
+                webView.evaluateJavascript(
+                    "(function(){try{return typeof window.__shaktiHandleBack==='function'?!!window.__shaktiHandleBack():false;}catch(e){return false;}})()",
+                    value -> {
+                        if (!"true".equals(value)) {
+                            moveTaskToBack(true);
+                        }
+                    }
+                );
+            }
+        });
     }
 
     /** Drops only the web cache and service worker. Saved kundali stays. */

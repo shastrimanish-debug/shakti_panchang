@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ParchmentSelect } from './ParchmentSelect';
 import {
   X,
@@ -79,29 +79,44 @@ export const TithiNirnayaModal: React.FC<TithiNirnayaModalProps> = ({
     }).sort((a, b) => a.year - b.year || a.observedDate.localeCompare(b.observedDate));
   }, [selectedYear, selectedFestivalFilter, searchQuery]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      onClose();
+    };
+    window.addEventListener('shakti-hardware-back', onBack);
+    return () => window.removeEventListener('shakti-hardware-back', onBack);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div
         className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-3xl overflow-hidden shadow-2xl border border-amber-300/80 bg-gradient-to-b from-[#FFFDF8] via-[#FFF9EE] to-[#FFF4DE]"
         style={{ color: '#3A2010' }}
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div
           style={{ backgroundColor: '#5C2D11', color: '#FFFFFF' }}
-          className="bx-modal-dark-head p-3.5 sm:p-4 border-b border-amber-200/90 bg-gradient-to-r from-[#5C2D11] via-[#7A3E18] to-[#5C2D11] flex items-center justify-between shrink-0"
+          className="bx-modal-dark-head p-3.5 sm:p-4 border-b border-amber-200/90 bg-gradient-to-r from-[#5C2D11] via-[#7A3E18] to-[#5C2D11] flex items-center justify-between gap-2 shrink-0"
         >
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-white/10 border border-amber-300/40 flex items-center justify-center shadow-inner">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="w-9 h-9 rounded-2xl bg-white/10 border border-amber-300/40 flex items-center justify-center shadow-inner shrink-0">
               <Scale className="w-5 h-5" style={{ color: '#FDE68A' }} />
             </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-black font-granth tracking-wide flex items-center gap-1.5" style={{ color: '#FFFDF5' }}>
-                <span style={{ color: '#FFFDF5' }}>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm sm:text-base font-black font-granth tracking-wide flex items-center flex-wrap gap-1.5" style={{ color: '#FFFDF5' }}>
+                <span className="truncate" style={{ color: '#FFFDF5' }}>
                   {lang === 'en' ? 'Shastric Tithi & Festival Decision' : lang === 'gu' ? 'શાસ્ત્રોક્ત તિથિ અને પર્વ નિર્ણય' : 'शास्त्रोक्त तिथि व पर्व निर्णय प्रमाण'}
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/30 font-sans font-bold" style={{ color: '#FDE68A' }}>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/30 font-sans font-bold shrink-0" style={{ color: '#FDE68A' }}>
                   {lang === 'en' ? '10-Yr Engine' : lang === 'gu' ? '૧૦-વર્ષીય એન્જિન' : '१०-वर्षीय दिग्दर्शिका'}
                 </span>
               </h3>
@@ -118,7 +133,7 @@ export const TithiNirnayaModal: React.FC<TithiNirnayaModalProps> = ({
             type="button"
             onClick={onClose}
             style={{ color: '#FFFFFF' }}
-            className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer"
+            className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer shrink-0"
             aria-label={lang === 'en' ? 'Close' : 'बंद करें'}
           >
             <X className="w-4 h-4" style={{ color: '#FFFFFF' }} />

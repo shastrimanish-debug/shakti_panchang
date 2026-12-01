@@ -331,14 +331,14 @@ export const JapaMalaModal: React.FC<JapaMalaModalProps> = ({ isOpen, onClose })
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="shrink-0 p-3 bg-gradient-to-r from-[#6E1409] via-[#8B1E1E] to-[#6E1409] text-white flex items-center justify-between border-b border-amber-500/40">
-          <div className="flex items-center gap-2">
-            <span className="text-xl">📿</span>
-            <div>
-              <h3 className="font-granth font-black text-sm sm:text-base text-amber-200 leading-tight">
+        <div className="shrink-0 p-3 bg-gradient-to-r from-[#6E1409] via-[#8B1E1E] to-[#6E1409] text-white flex items-center justify-between gap-2 border-b border-amber-500/40">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <span className="text-xl shrink-0">📿</span>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-granth font-black text-sm sm:text-base text-amber-200 leading-tight truncate">
                 {pickL('१०८ डिजिटल रुद्राक्ष जप माला', '108 Digital Rudraksha Japa Mala', '૧૦૮ ડિજિટલ રુદ્રાક્ષ જપ માળા')}
               </h3>
-              <p className="text-[10px] text-amber-100/80">
+              <p className="text-[10px] text-amber-100/80 truncate">
                 {pickL(
                   'सात्विक साधना • स्पर्श कम्पन (Haptic) • नित्य संकल्प',
                   'Sattvik Sadhana • Haptic Touch • Daily Sankalpa',
@@ -348,7 +348,7 @@ export const JapaMalaModal: React.FC<JapaMalaModalProps> = ({ isOpen, onClose })
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setIsSoundEnabled(!isSoundEnabled)}

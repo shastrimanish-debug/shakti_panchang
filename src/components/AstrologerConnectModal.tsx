@@ -61,11 +61,18 @@ export const AstrologerConnectModal: React.FC<AstrologerConnectModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-[#FAF2E4] dark:bg-[#2A1508] border-2 border-amber-600/50 rounded-3xl shadow-2xl p-6 sm:p-8 text-[#5C3A21] dark:text-[#FAF2E4]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-[#FAF2E4] dark:bg-[#2A1508] border-2 border-amber-600/50 rounded-3xl shadow-2xl p-6 sm:p-8 text-[#5C3A21] dark:text-[#FAF2E4]"
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full hover:bg-amber-500/20 text-[#5C3A21] dark:text-amber-300 transition"
+          className="absolute top-4 right-4 p-2 rounded-full bg-black/10 hover:bg-amber-500/20 text-[#5C3A21] dark:text-amber-300 transition cursor-pointer"
           aria-label={pickL('बंद करें', 'Close', 'બંધ કરો')}
         >
           <X className="w-5 h-5" />

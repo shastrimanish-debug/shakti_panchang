@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Check, X } from 'lucide-react';
 
@@ -33,6 +33,17 @@ export const ParchmentSelect: React.FC<ParchmentSelectProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value);
+
+  useEffect(() => {
+    if (!open) return;
+    const onBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      setOpen(false);
+    };
+    window.addEventListener('shakti-hardware-back', onBack);
+    return () => window.removeEventListener('shakti-hardware-back', onBack);
+  }, [open]);
 
   const modal = open ? (
     <div

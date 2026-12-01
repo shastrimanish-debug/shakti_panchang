@@ -1019,23 +1019,23 @@ export const WhatsAppPanchangModal: React.FC<WhatsAppPanchangModalProps> = ({
             color: '#FFFFFF',
             borderColor: '#D97706',
           }}
-          className="shrink-0 flex items-center justify-between p-3 border-b"
+          className="shrink-0 flex items-center justify-between gap-2 p-3 border-b"
         >
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <div
               style={{ backgroundColor: '#8B1E1E', color: '#FDE047' }}
-              className="p-1.5 rounded-lg"
+              className="p-1.5 rounded-lg shrink-0"
             >
               <Share2 className="w-4 h-4" />
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <h3
-                className="font-granth font-bold text-sm sm:text-base"
+                className="font-granth font-bold text-sm sm:text-base truncate"
                 style={{ color: '#FFFFFF' }}
               >
                 {pickL(currentLang, 'HD पंचांग, चौघड़िया व स्टेटस कार्ड', 'HD Panchang, Choghadiya & Status Card', 'HD પંચાંગ, ચોઘડિયા અને સ્ટેટસ કાર્ડ')}
               </h3>
-              <p className="text-[11px]" style={{ color: '#FDE68A' }}>
+              <p className="text-[11px] truncate" style={{ color: '#FDE68A' }}>
                 {pickL(
                   currentLang,
                   'ज्योतिषी ब्रांडिंग के साथ पंचांग या चौघड़िया फोटो शेयर करें',
@@ -1049,7 +1049,8 @@ export const WhatsAppPanchangModal: React.FC<WhatsAppPanchangModalProps> = ({
             type="button"
             onClick={onClose}
             style={{ backgroundColor: '#4A0E0E', color: '#FFFFFF' }}
-            className="p-1.5 rounded-lg cursor-pointer"
+            className="p-1.5 rounded-lg cursor-pointer shrink-0"
+            aria-label={pickL(currentLang, 'बंद करें', 'Close', 'બંધ કરો')}
           >
             <X className="w-4 h-4" />
           </button>

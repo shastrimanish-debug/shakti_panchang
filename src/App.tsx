@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronLeft, Crown, MapPin, Sparkles } from 'lucide-react';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -247,6 +247,84 @@ export function App() {
   // Strict Subscription & Anti-Mod State
   const { status: licenseStatus } = useLicense();
   const isEntitled = licenseStatus.entitled;
+
+  // Global Android hardware Back button handler (invoked by MainActivity.java)
+  const backStateRef = useRef<() => boolean>(() => false);
+  backStateRef.current = () => {
+    const backEvt = new CustomEvent('shakti-hardware-back', { cancelable: true });
+    window.dispatchEvent(backEvt);
+    if (backEvt.defaultPrevented) return true;
+
+    if (isUmaModalOpen) {
+      setIsUmaModalOpen(false);
+      setUmaInitialPrompt(null);
+      return true;
+    }
+    if (isJapaMalaModalOpen) {
+      setIsJapaMalaModalOpen(false);
+      return true;
+    }
+    if (isReleaseNotesOpen) {
+      setIsReleaseNotesOpen(false);
+      return true;
+    }
+    if (isSavedProfilesModalOpen) {
+      setIsSavedProfilesModalOpen(false);
+      return true;
+    }
+    if (isLocationModalOpen) {
+      setIsLocationModalOpen(false);
+      return true;
+    }
+    if (isBrandingModalOpen) {
+      setIsBrandingModalOpen(false);
+      return true;
+    }
+    if (isWhatsAppPanchangOpen) {
+      setIsWhatsAppPanchangOpen(false);
+      return true;
+    }
+    if (isSubscriptionModalOpen && isEntitled) {
+      setIsSubscriptionModalOpen(false);
+      return true;
+    }
+    if (isLanguageModalOpen) {
+      setIsLanguageModalOpen(false);
+      return true;
+    }
+    if (isThemeModalOpen) {
+      setIsThemeModalOpen(false);
+      return true;
+    }
+    if (isMoreModalOpen) {
+      setIsMoreModalOpen(false);
+      return true;
+    }
+    if (drawerOpen) {
+      setDrawerOpen(false);
+      return true;
+    }
+    const rootTabs = ['panchang', 'kalnirnay', 'kundali', 'bhakti_hub', 'services'];
+    if (!rootTabs.includes(activeTab)) {
+      setTurnDirection('backward');
+      setActiveTab(lastRootTab || 'panchang');
+      return true;
+    }
+    if (activeTab !== 'panchang') {
+      setTurnDirection('backward');
+      setActiveTab('panchang');
+      return true;
+    }
+    return false;
+  };
+
+  useEffect(() => {
+    const w = window as unknown as { __shaktiHandleBack?: () => boolean };
+    w.__shaktiHandleBack = () => backStateRef.current();
+    return () => {
+      delete w.__shaktiHandleBack;
+    };
+  }, []);
 
   const triggerSubscriptionModal = useCallback((reason?: string) => {
     const defaultReason =

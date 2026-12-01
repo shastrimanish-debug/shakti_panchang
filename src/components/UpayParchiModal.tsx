@@ -24,6 +24,7 @@ import { useLanguage } from '../i18n';
 import { trPlanet, trRashi, trVedic, trWeekday } from '../i18n/vedicTranslate';
 import {
   X,
+  ArrowLeft,
   Download,
   Share2,
   Edit3,
@@ -843,11 +844,41 @@ export const UpayParchiModal: React.FC<UpayParchiModalProps> = ({
     openWhatsAppShare(buildPlainTextSlip());
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleHardwareBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      if (isZoomed) {
+        e.preventDefault();
+        setIsZoomed(false);
+        return;
+      }
+      if (isParchiGotraModalOpen) {
+        e.preventDefault();
+        setIsParchiGotraModalOpen(false);
+        setParchiGotraSearch('');
+        return;
+      }
+      if (isZenMode) {
+        e.preventDefault();
+        setIsZenMode(false);
+        return;
+      }
+      e.preventDefault();
+      handleCloseModal();
+    };
+    window.addEventListener('shakti-hardware-back', handleHardwareBack);
+    return () => window.removeEventListener('shakti-hardware-back', handleHardwareBack);
+  }, [isOpen, isZoomed, isParchiGotraModalOpen, isZenMode]);
+
   return createPortal(
     <div
       className={`fixed inset-0 z-[140] flex items-center justify-center transition-all duration-200 ${
         isZenMode ? 'p-0 bg-black/85' : 'p-2 sm:p-4 bg-black/75 backdrop-blur-xs'
       } animate-in fade-in duration-200`}
+      onClick={() => {
+        if (!isZenMode) handleCloseModal();
+      }}
     >
       <div
         data-font-size={fontSize}
@@ -856,14 +887,25 @@ export const UpayParchiModal: React.FC<UpayParchiModalProps> = ({
             ? 'w-full h-full max-h-[100dvh] max-w-none rounded-none border-0'
             : 'w-full max-w-3xl max-h-[92dvh] rounded-2xl border-2'
         }`}
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Modal Bar (Always anchored at top for easy closing, font scaling & Zen toggle) */}
+        {/* Top Modal Bar (Mobile-safe 2-row on small phones so Back & Close never overflow) */}
         {!isZenMode && (
-          <div className="bg-gradient-to-r from-[#5C1414] via-[#7A1D1D] to-[#5C1414] text-[#FAF2E4] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between border-b-2 border-[#B58738] shrink-0 z-20">
-            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#B58738] text-[#2C0A0A] flex items-center justify-center font-bold text-base sm:text-lg shadow-inner shrink-0">
-                卐
-              </div>
+          <div className="bg-gradient-to-r from-[#5C1414] via-[#7A1D1D] to-[#5C1414] text-[#FAF2E4] px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b-2 border-[#B58738] shrink-0 z-20">
+            <div className="flex items-center justify-between gap-2 min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <button
+                  type="button"
+                  onClick={handleCloseModal}
+                  className="px-2 py-1 rounded-lg bg-black/25 hover:bg-black/40 border border-[#FFD88A]/35 text-[#FFD88A] hover:text-white flex items-center gap-1 text-xs font-bold shrink-0 cursor-pointer transition"
+                  aria-label={currentLang === 'en' ? 'Go Back' : currentLang === 'gu' ? 'પાછા જાઓ' : 'वापस जाएँ'}
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span className="sm:hidden">{currentLang === 'en' ? 'Back' : currentLang === 'gu' ? 'પાછા' : 'वापस'}</span>
+                </button>
+                <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#B58738] text-[#2C0A0A] flex items-center justify-center font-bold text-sm sm:text-lg shadow-inner shrink-0">
+                  卐
+                </div>
               <div className="min-w-0">
                 <h3 className="font-bold text-sm sm:text-lg font-granth text-[#FFD88A] truncate flex items-center gap-1.5">
                   <span>
@@ -884,9 +926,18 @@ export const UpayParchiModal: React.FC<UpayParchiModalProps> = ({
                     : 'पारंपरिक लेटरहेड पर्ची एवं शास्त्रीय मार्गदर्शन'}
                 </p>
               </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleCloseModal}
+                className="sm:hidden p-1.5 rounded-lg bg-black/25 text-[#FFD88A] hover:text-white cursor-pointer shrink-0"
+                aria-label={currentLang === 'en' ? 'Close' : currentLang === 'gu' ? 'બંધ કરો' : 'बंद करें'}
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
-            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <div className="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
               {/* Senior & Elder Friendly Font Sizing (अ / अ+ / अ++) */}
               <div
                 className="flex items-center bg-[#460E0E] rounded-lg p-0.5 border border-[#B58738]/50"
@@ -974,7 +1025,7 @@ export const UpayParchiModal: React.FC<UpayParchiModalProps> = ({
               <button
                 type="button"
                 onClick={handleCloseModal}
-                className="p-1 sm:p-1.5 rounded-lg text-[#E6C687] hover:text-white hover:bg-black/20 cursor-pointer"
+                className="hidden sm:inline-flex p-1.5 rounded-lg text-[#E6C687] hover:text-white hover:bg-black/20 cursor-pointer shrink-0"
                 title={currentLang === 'en' ? 'Close' : currentLang === 'gu' ? 'બંધ કરો' : 'पर्ची बंद करें'}
               >
                 <X className="w-5 h-5" />
@@ -2570,21 +2621,30 @@ export const UpayParchiModal: React.FC<UpayParchiModalProps> = ({
 
       {/* 🌟 Gotra Selector Modal for Upay Parchi 🌟 */}
       {isParchiGotraModalOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-[#FAF2E4] border-2 border-[#8C6239] rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+        <div
+          className="fixed inset-0 z-[170] flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200"
+          onClick={() => {
+            setIsParchiGotraModalOpen(false);
+            setParchiGotraSearch('');
+          }}
+        >
+          <div
+            className="bg-[#FAF2E4] border-2 border-[#8C6239] rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Header */}
-            <div className="bg-gradient-to-r from-[#5C1414] via-[#7A1D1D] to-[#5C1414] text-[#FFD88A] p-4 flex items-center justify-between border-b border-[#B58738]/60 shrink-0">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">🪷</span>
-                <div>
-                  <h3 className="font-bold text-base font-granth text-white leading-tight">
+            <div className="bg-gradient-to-r from-[#5C1414] via-[#7A1D1D] to-[#5C1414] text-[#FFD88A] p-4 flex items-center justify-between gap-2 border-b border-[#B58738]/60 shrink-0">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <span className="text-xl shrink-0">🪷</span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-bold text-base font-granth text-white leading-tight truncate">
                     {currentLang === 'en'
                       ? 'Select Gotra for Remedy Slip'
                       : currentLang === 'gu'
                       ? 'ઉપાય પર્ચી માટે ગોત્ર પસંદગી'
                       : 'उपाय पर्ची हेतु गोत्र चयन'}
                   </h3>
-                  <p className="text-[11px] text-[#E6C687]">
+                  <p className="text-[11px] text-[#E6C687] truncate">
                     {currentLang === 'en'
                       ? 'Triveni gemstone & metal calculation will update automatically'
                       : currentLang === 'gu'
@@ -2599,7 +2659,7 @@ export const UpayParchiModal: React.FC<UpayParchiModalProps> = ({
                   setIsParchiGotraModalOpen(false);
                   setParchiGotraSearch('');
                 }}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold text-sm cursor-pointer transition"
+                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-bold text-sm cursor-pointer transition shrink-0"
               >
                 ✕
               </button>

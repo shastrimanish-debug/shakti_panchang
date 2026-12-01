@@ -86,6 +86,7 @@ function renderUmaFormattedText(raw: string): React.ReactNode {
 }
 import {
   X,
+  ArrowLeft,
   Send,
   Mic,
   MicOff,
@@ -531,6 +532,38 @@ export const UmaAssistantModal: React.FC<UmaAssistantModalProps> = ({
       }
     }
   }, [isOpen, isListening]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleHardwareBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      if (pdfSuccessInfo?.isOpen) {
+        e.preventDefault();
+        setPdfSuccessInfo(null);
+        return;
+      }
+      if (isUpayParchiOpen) {
+        // Let UpayParchiModal's own listener handle nested modals first; fallback close here
+        e.preventDefault();
+        setIsUpayParchiOpen(false);
+        return;
+      }
+      if (isWhatsAppBotOpen) {
+        e.preventDefault();
+        setIsWhatsAppBotOpen(false);
+        return;
+      }
+      if (isToneMenuOpen) {
+        e.preventDefault();
+        setIsToneMenuOpen(false);
+        return;
+      }
+      e.preventDefault();
+      onClose();
+    };
+    window.addEventListener('shakti-hardware-back', handleHardwareBack);
+    return () => window.removeEventListener('shakti-hardware-back', handleHardwareBack);
+  }, [isOpen, pdfSuccessInfo, isUpayParchiOpen, isWhatsAppBotOpen, isToneMenuOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -1001,58 +1034,84 @@ Location: ${locationName}`;
     <div
       className="fixed inset-0 z-[120] flex items-center justify-center p-1 sm:p-3 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200"
       data-swipe-ignore="true"
+      onClick={onClose}
     >
       <div
         className={`bg-[#FAF2E4] border-2 border-[#8C6239] rounded-2xl w-full shadow-2xl flex flex-col transition-all duration-300 ${
           isExpanded ? 'h-[98dvh] max-w-[98vw]' : 'h-[95dvh] sm:h-[92dvh] max-h-[96dvh] max-w-4xl'
         } overflow-hidden`}
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Compact Single-Row Header — saves 180px+ vertical height on mobile */}
-        <div className="bg-gradient-to-r from-[#5C1414] via-[#7A1D1D] to-[#5C1414] text-[#FAF2E4] px-2.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2 border-b-2 border-[#B58738] shadow-sm shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="relative shrink-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#B58738] to-[#734A1B] border border-[#FAF2E4] flex items-center justify-center text-[#FAF2E4] font-bold text-sm sm:text-base shadow-inner">
-                ॐ
-              </div>
-              {isListening && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500 border border-white"></span>
-                </span>
-              )}
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm sm:text-lg font-bold font-granth tracking-wide text-[#FFD88A] truncate">
-                  {pickL(cLang, 'विदुषी उमा जी', 'Vidushi Uma Ji', 'વિદુષી ઉમા જી')}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void refreshUmaLink()}
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/25 text-[10px] text-[#E6C687] shrink-0 cursor-pointer"
-                  title={pickL(cLang, 'संपर्क स्थिति रिफ्रेश करें', 'Refresh connection status', 'કનેક્શન સ્થિતિ રિફ્રેશ કરો')}
-                >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      umaLink === 'online' || umaLink === 'nokey' ? 'bg-emerald-400' : 'bg-amber-400'
-                    }`}
-                  />
-                  <span>
-                    {umaLink === 'online' || umaLink === 'nokey'
-                      ? pickL(cLang, 'ऑनलाइन', 'Online', 'ઓનલાઇન')
-                      : pickL(cLang, 'सूक्ष्म गणित', 'Vedic Engine', 'સૂક્ષ્મ ગણિત')}
+        {/* Mobile-Safe 2-Row Header: Row 1 always pins Back + Title + Close inside viewport; Row 2 holds action tools */}
+        <div className="bg-gradient-to-r from-[#5C1414] via-[#7A1D1D] to-[#5C1414] text-[#FAF2E4] border-b-2 border-[#B58738] shadow-sm shrink-0">
+          {/* Row 1: Prominent Return/Back + Identity + Close */}
+          <div className="px-2.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-2 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 border border-[#FFD88A]/35 text-[#FFD88A] hover:text-white flex items-center gap-1 text-xs font-bold shrink-0 cursor-pointer transition active:scale-95"
+                aria-label={pickL(cLang, 'वापस जाएँ', 'Go Back', 'પાછા જાઓ')}
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>{pickL(cLang, 'वापस', 'Back', 'પાછા')}</span>
+              </button>
+
+              <div className="relative shrink-0">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#B58738] to-[#734A1B] border border-[#FAF2E4] flex items-center justify-center text-[#FAF2E4] font-bold text-sm sm:text-base shadow-inner">
+                  ॐ
+                </div>
+                {isListening && (
+                  <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500 border border-white"></span>
                   </span>
-                </button>
+                )}
               </div>
-              <p className="text-[10px] text-[#E6C687] truncate">
-                {activeCategory === 'numerology'
-                  ? pickL(cLang, '🔢 वैदिक एवं कॉल्डियन अंक-शास्त्र फलादेश', '🔢 Vedic & Chaldean Numerology Predictions', '🔢 વૈદિક અને કોલ્ડિયન અંક-શાસ્ત્ર ફળાદેશ')
-                  : pickL(cLang, 'काशी-उज्जैन परंपरा • सूक्ष्म वैदिक ज्योतिषाचार्य', 'Kashi–Ujjain Tradition • Vedic Jyotishacharya', 'કાશી-ઉજ્જૈન પરંપરા • સૂક્ષ્મ વૈદિક જ્યોતિષાચાર્ય')}
-              </p>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-sm sm:text-base font-bold font-granth tracking-wide text-[#FFD88A] truncate">
+                    {pickL(cLang, 'विदुषी उमा जी', 'Vidushi Uma Ji', 'વિદુષી ઉમા જી')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void refreshUmaLink()}
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/25 text-[10px] text-[#E6C687] shrink-0 cursor-pointer"
+                    title={pickL(cLang, 'संपर्क स्थिति रिफ्रेश करें', 'Refresh connection status', 'કનેક્શન સ્થિતિ રિફ્રેશ કરો')}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        umaLink === 'online' || umaLink === 'nokey' ? 'bg-emerald-400' : 'bg-amber-400'
+                      }`}
+                    />
+                    <span className="hidden xs:inline sm:inline">
+                      {umaLink === 'online' || umaLink === 'nokey'
+                        ? pickL(cLang, 'ऑनलाइन', 'Online', 'ઓનલાઇન')
+                        : pickL(cLang, 'सूक्ष्म गणित', 'Vedic Engine', 'સૂક્ષ્મ ગણિત')}
+                    </span>
+                  </button>
+                </div>
+                <p className="text-[10px] text-[#E6C687] truncate">
+                  {activeCategory === 'numerology'
+                    ? pickL(cLang, '🔢 वैदिक एवं कॉल्डियन अंक-शास्त्र फलादेश', '🔢 Vedic & Chaldean Numerology Predictions', '🔢 વૈદિક અને કોલ્ડિયન અંક-શાસ્ત્ર ફળાદેશ')
+                    : pickL(cLang, 'काशी-उज्जैन परंपरा • सूक्ष्म वैदिक ज्योतिषाचार्य', 'Kashi–Ujjain Tradition • Vedic Jyotishacharya', 'કાશી-ઉજ્જૈન પરંપરા • સૂક્ષ્મ વૈદિક જ્યોતિષાચાર્ય')}
+                </p>
+              </div>
             </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-xl bg-black/25 hover:bg-black/40 border border-[#FFD88A]/30 text-[#FFD88A] hover:text-white cursor-pointer transition shrink-0 active:scale-95"
+              aria-label={pickL(cLang, 'बंद करें', 'Close', 'બંધ કરો')}
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          {/* Row 2: Compact Action Strip (Never collides with Back/Close) */}
+          <div className="px-2.5 pb-2 sm:px-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-white/10 pt-1.5">
             {playingVoiceId && (
               <button
                 type="button"
@@ -1060,7 +1119,7 @@ Location: ${locationName}`;
                   umaVoice.stop();
                   setPlayingVoiceId(null);
                 }}
-                className="px-2 py-1 rounded-lg bg-amber-300 text-[#4A1010] text-[11px] font-black flex items-center gap-1 cursor-pointer animate-pulse"
+                className="px-2 py-1 rounded-lg bg-amber-300 text-[#4A1010] text-[11px] font-black flex items-center gap-1 cursor-pointer animate-pulse shrink-0"
                 title={pickL(cLang, 'वाणी रोकें', 'Stop Voice', 'વાણી રોકો')}
               >
                 <VolumeX className="w-3.5 h-3.5" />
@@ -1070,8 +1129,9 @@ Location: ${locationName}`;
 
             {/* Traditional 6-Point Upay Parchi Trigger */}
             <button
+              type="button"
               onClick={() => setIsUpayParchiOpen(true)}
-              className="px-2 py-1 rounded-lg bg-[#FAF2E4] hover:bg-white text-[#7A1D1D] text-[11px] font-bold flex items-center gap-1 transition shadow-xs cursor-pointer border border-[#B58738]"
+              className="px-2 py-1 rounded-lg bg-[#FAF2E4] hover:bg-white text-[#7A1D1D] text-[11px] font-bold flex items-center gap-1 transition shadow-xs cursor-pointer border border-[#B58738] shrink-0"
               title={pickL(cLang, '६-सूत्रीय उपाय पर्ची', '6-Point Remedy Slip', '૬-સૂત્રીય ઉપાય પર્ચી')}
             >
               <FileText className="w-3 h-3 text-[#7A1D1D]" />
@@ -1080,8 +1140,9 @@ Location: ${locationName}`;
 
             {/* WhatsApp Client Bot Trigger */}
             <button
+              type="button"
               onClick={() => setIsWhatsAppBotOpen(true)}
-              className="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold flex items-center gap-1 transition shadow-xs cursor-pointer border border-emerald-500/50"
+              className="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold flex items-center gap-1 transition shadow-xs cursor-pointer border border-emerald-500/50 shrink-0"
               title={pickL(cLang, 'यजमान व्हाट्सएप बॉट', 'Yajman WhatsApp Bot', 'યજમાન વોટ્સએપ બોટ')}
             >
               <MessageSquare className="w-3 h-3 text-emerald-200" />
@@ -1090,9 +1151,10 @@ Location: ${locationName}`;
 
             {/* Full Session PDF Export */}
             <button
+              type="button"
               onClick={handleExportFullSessionPdf}
               disabled={isGeneratingPdf}
-              className="px-2 py-1 rounded-lg bg-[#B58738] hover:bg-[#9B7028] text-[#2C0A0A] text-xs font-bold flex items-center gap-1 transition shadow-xs cursor-pointer border border-[#FAF2E4]/40 disabled:opacity-50"
+              className="px-2 py-1 rounded-lg bg-[#B58738] hover:bg-[#9B7028] text-[#2C0A0A] text-xs font-bold flex items-center gap-1 transition shadow-xs cursor-pointer border border-[#FAF2E4]/40 disabled:opacity-50 shrink-0"
               title={pickL(cLang, 'सम्पूर्ण संवाद की PDF डाउनलोड करें', 'Download Full Consultation PDF', 'સંપૂર્ણ સંવાદની PDF ડાઉનલોડ કરો')}
             >
               {isGeneratingPdf ? (
@@ -1105,12 +1167,13 @@ Location: ${locationName}`;
 
             {/* Auto-Speak Toggle */}
             <button
+              type="button"
               onClick={() => {
                 const next = !autoSpeak;
                 setAutoSpeak(next);
                 if (!next) umaVoice.stop();
               }}
-              className={`px-2 py-1 rounded-lg border text-xs flex items-center gap-1 transition cursor-pointer ${
+              className={`px-2 py-1 rounded-lg border text-xs flex items-center gap-1 transition cursor-pointer shrink-0 ${
                 autoSpeak
                   ? 'bg-[#FAF2E4] text-[#7A1D1D] border-[#FAF2E4] font-bold'
                   : 'bg-[#5C1414] text-[#E6C687] border-[#B58738]/50'
@@ -1130,7 +1193,7 @@ Location: ${locationName}`;
             </button>
 
             {/* Tone Selector Button with Dropdown */}
-            <div className="relative">
+            <div className="relative shrink-0">
               <button
                 type="button"
                 onClick={() => setIsToneMenuOpen((prev) => !prev)}
@@ -1180,14 +1243,6 @@ Location: ${locationName}`;
                 </div>
               )}
             </div>
-
-            <button
-              onClick={onClose}
-              className="p-1.5 text-[#FFD88A] hover:text-white rounded-lg cursor-pointer transition hover:bg-black/20"
-              aria-label={pickL(cLang, 'बंद करें', 'Close', 'બંધ કરો')}
-            >
-              <X className="w-5 h-5" />
-            </button>
           </div>
         </div>
 
@@ -1939,22 +1994,28 @@ Location: ${locationName}`;
 
         {/* WhatsApp Client Bot Modal Overlay */}
         {isWhatsAppBotOpen && (
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200">
-            <div className="bg-[#FAF2E4] border-2 border-[#8C6239] rounded-2xl w-full max-w-2xl h-[92dvh] max-h-[100dvh] flex flex-col shadow-2xl overflow-hidden">
+          <div
+            className="absolute inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200"
+            onClick={() => setIsWhatsAppBotOpen(false)}
+          >
+            <div
+              className="bg-[#FAF2E4] border-2 border-[#8C6239] rounded-2xl w-full max-w-2xl h-[92dvh] max-h-[100dvh] flex flex-col shadow-2xl overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
               {/* Bot Header */}
-              <div className="bg-gradient-to-r from-emerald-800 to-teal-900 text-white p-3 sm:p-4 flex items-center justify-between border-b border-emerald-600">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-full bg-emerald-600 border border-emerald-300 flex items-center justify-center shadow-inner">
+              <div className="bg-gradient-to-r from-emerald-800 to-teal-900 text-white p-3 sm:p-4 flex items-center justify-between gap-2 border-b border-emerald-600 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="w-9 h-9 rounded-full bg-emerald-600 border border-emerald-300 flex items-center justify-center shadow-inner shrink-0">
                     <MessageSquare className="w-5 h-5 text-white" />
                   </div>
-                  <div>
-                    <h3 className="font-bold text-base sm:text-lg font-granth text-emerald-100 flex items-center gap-1.5">
-                      <span>{pickL(cLang, 'यजमान व्हाट्सएप बॉट', 'Yajman WhatsApp Bot', 'યજમાન વોટ્સએપ બોટ')}</span>
-                      <span className="text-[10px] bg-emerald-600 px-2 py-0.5 rounded text-white font-mono uppercase tracking-wider">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-bold text-sm sm:text-lg font-granth text-emerald-100 flex items-center flex-wrap gap-1.5">
+                      <span className="truncate">{pickL(cLang, 'यजमान व्हाट्सएप बॉट', 'Yajman WhatsApp Bot', 'યજમાન વોટ્સએપ બોટ')}</span>
+                      <span className="text-[10px] bg-emerald-600 px-2 py-0.5 rounded text-white font-mono uppercase tracking-wider shrink-0">
                         BOT AI
                       </span>
                     </h3>
-                    <p className="text-xs text-emerald-200">
+                    <p className="text-[11px] text-emerald-200 truncate">
                       {pickL(
                         cLang,
                         'यजमानों के प्रश्नों के सीधे व्हाट्सएप पर स्वचालित शास्त्रीय उत्तर व उपाय',
@@ -1965,8 +2026,10 @@ Location: ${locationName}`;
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsWhatsAppBotOpen(false)}
-                  className="p-1.5 rounded-lg hover:bg-emerald-700 text-emerald-200 hover:text-white cursor-pointer"
+                  className="p-1.5 rounded-lg bg-black/20 hover:bg-emerald-700 text-emerald-200 hover:text-white cursor-pointer shrink-0"
+                  aria-label={pickL(cLang, 'बंद करें', 'Close', 'બંધ કરો')}
                 >
                   <X className="w-5 h-5" />
                 </button>
