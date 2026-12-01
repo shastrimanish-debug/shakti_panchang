@@ -331,6 +331,42 @@ export const UpayParchiModal: React.FC<UpayParchiModalProps> = ({
     };
   }, [isPlayingAudio]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleHardwareBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      if (isZoomed) {
+        e.preventDefault();
+        setIsZoomed(false);
+        return;
+      }
+      if (previewModalOpen) {
+        e.preventDefault();
+        setPreviewModalOpen(false);
+        return;
+      }
+      if (isParchiGotraModalOpen) {
+        e.preventDefault();
+        setIsParchiGotraModalOpen(false);
+        setParchiGotraSearch('');
+        return;
+      }
+      if (isZenMode) {
+        e.preventDefault();
+        setIsZenMode(false);
+        return;
+      }
+      e.preventDefault();
+      if (isPlayingAudio) {
+        stopUmaSpeech();
+        setIsPlayingAudio(false);
+      }
+      onClose();
+    };
+    window.addEventListener('shakti-hardware-back', handleHardwareBack);
+    return () => window.removeEventListener('shakti-hardware-back', handleHardwareBack);
+  }, [isOpen, isZoomed, previewModalOpen, isParchiGotraModalOpen, isZenMode, isPlayingAudio, onClose]);
+
   if (!isOpen) return null;
 
   // Real-time recomputed detailed items based on active points
@@ -843,33 +879,6 @@ export const UpayParchiModal: React.FC<UpayParchiModalProps> = ({
     }
     openWhatsAppShare(buildPlainTextSlip());
   };
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleHardwareBack = (e: Event) => {
-      if (e.defaultPrevented) return;
-      if (isZoomed) {
-        e.preventDefault();
-        setIsZoomed(false);
-        return;
-      }
-      if (isParchiGotraModalOpen) {
-        e.preventDefault();
-        setIsParchiGotraModalOpen(false);
-        setParchiGotraSearch('');
-        return;
-      }
-      if (isZenMode) {
-        e.preventDefault();
-        setIsZenMode(false);
-        return;
-      }
-      e.preventDefault();
-      handleCloseModal();
-    };
-    window.addEventListener('shakti-hardware-back', handleHardwareBack);
-    return () => window.removeEventListener('shakti-hardware-back', handleHardwareBack);
-  }, [isOpen, isZoomed, isParchiGotraModalOpen, isZenMode]);
 
   return createPortal(
     <div

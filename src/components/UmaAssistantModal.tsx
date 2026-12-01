@@ -323,8 +323,6 @@ export const UmaAssistantModal: React.FC<UmaAssistantModalProps> = ({
   const cLang = (language || 'hi').slice(0, 2).toLowerCase();
   const dateLocale = cLang === 'en' ? 'en-US' : cLang === 'gu' ? 'gu-IN' : 'hi-IN';
 
-  if (!isOpen) return null;
-
   const savedProfilesList = getSavedKundaliProfiles();
   const [currentKundali, setCurrentKundali] = useState<KundaliData | null>(
     () => activeKundali || savedProfilesList[0] || null
@@ -543,9 +541,7 @@ export const UmaAssistantModal: React.FC<UmaAssistantModalProps> = ({
         return;
       }
       if (isUpayParchiOpen) {
-        // Let UpayParchiModal's own listener handle nested modals first; fallback close here
-        e.preventDefault();
-        setIsUpayParchiOpen(false);
+        // Defer to UpayParchiModal's own hardware-back listener
         return;
       }
       if (isWhatsAppBotOpen) {
@@ -564,8 +560,6 @@ export const UmaAssistantModal: React.FC<UmaAssistantModalProps> = ({
     window.addEventListener('shakti-hardware-back', handleHardwareBack);
     return () => window.removeEventListener('shakti-hardware-back', handleHardwareBack);
   }, [isOpen, pdfSuccessInfo, isUpayParchiOpen, isWhatsAppBotOpen, isToneMenuOpen, onClose]);
-
-  if (!isOpen) return null;
 
   // Alexa Voice Speech Recognition (Hindi & English)
   const handleVoiceInput = async () => {
@@ -989,6 +983,8 @@ Location: ${locationName}`;
       }
     }
   }, [isOpen, initialPrompt]);
+
+  if (!isOpen) return null;
 
   const categoryTabs = getCategoryTabs(cLang);
   const botQuickTopics = getBotQuickTopics(cLang);

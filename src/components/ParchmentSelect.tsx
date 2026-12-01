@@ -41,8 +41,8 @@ export const ParchmentSelect: React.FC<ParchmentSelectProps> = ({
       e.preventDefault();
       setOpen(false);
     };
-    window.addEventListener('shakti-hardware-back', onBack);
-    return () => window.removeEventListener('shakti-hardware-back', onBack);
+    window.addEventListener('shakti-hardware-back', onBack, true);
+    return () => window.removeEventListener('shakti-hardware-back', onBack, true);
   }, [open]);
 
   const modal = open ? (
