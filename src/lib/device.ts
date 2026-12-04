@@ -8,6 +8,7 @@ interface UmaDevicePlugin {
   openUrl(options: { url: string }): Promise<void>;
   scheduleReminder(options: { id: string; title: string; body: string; timestamp: number }): Promise<void>;
   cancelReminder(options: { id: string }): Promise<void>;
+  setSystemBarColor(options: { color: string }): Promise<void>;
 }
 
 const UmaDevice = registerPlugin<UmaDevicePlugin>("UmaDevice");
@@ -89,6 +90,11 @@ export function scheduleNativeReminder(id: string, title: string, body: string, 
 export function cancelNativeReminder(id: string) {
   if (!Capacitor.isNativePlatform()) return;
   UmaDevice.cancelReminder({ id }).catch(() => {});
+}
+
+export function setNativeSystemBarColor(color: string) {
+  if (!Capacitor.isNativePlatform() || !color) return;
+  UmaDevice.setSystemBarColor({ color }).catch(() => {});
 }
 
 export async function saveOrDeliverKundaliBackup(

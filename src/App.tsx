@@ -16,6 +16,7 @@ import { useTranslation, useLanguage } from './i18n';
 import { triggerHapticSelection } from './utils/haptics';
 import { useUserDateTime } from './hooks/useUserDateTime';
 import { resolveBirthCoordinates } from './services/kundali';
+import { setNativeSystemBarColor } from './lib/device';
 
 const KalnirnayMonthView = React.lazy(() => import('./components/KalnirnayMonthView').then((m) => ({ default: m.KalnirnayMonthView })));
 const DevotionalAudioPlayerView = React.lazy(() => import('./components/DevotionalAudioPlayerView').then((m) => ({ default: m.DevotionalAudioPlayerView })));
@@ -220,8 +221,12 @@ export function App() {
         document.body.classList.add('dark');
       }
       const swatch = DEVOTIONAL_THEMES.find((item) => item.id === theme);
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (swatch && meta) meta.setAttribute('content', swatch.accentHex);
+      if (swatch) {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', swatch.headerHex);
+        document.documentElement.style.backgroundColor = swatch.bgHex;
+        setNativeSystemBarColor(swatch.headerHex);
+      }
     }
   }, [theme]);
 

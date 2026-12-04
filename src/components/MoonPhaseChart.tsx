@@ -1082,22 +1082,22 @@ export const MoonPhaseChart: React.FC<MoonPhaseChartProps> = ({
       </div>
 
       {/* Prominent Share & HD Save Action Bar */}
-      <div className="pt-2.5 border-t border-[#8C6239]/25 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+      <div className="pt-2.5 border-t grid grid-cols-2 sm:grid-cols-3 gap-2.5" style={{ borderColor: 'var(--bx-line)' }}>
         <button
           type="button"
           onClick={handleShareHdPanchang}
           disabled={isSharingHd}
           style={{
-            background: 'linear-gradient(180deg, #6E4628 0%, #4E2F18 100%)',
-            color: '#FAF2E4',
-            borderColor: '#C58A3C',
+            background: 'linear-gradient(180deg, var(--bx-header) 0%, var(--bx-header-2) 100%)',
+            color: '#FFFFFF',
+            borderColor: 'var(--bx-gold)',
           }}
-          className="min-h-[44px] py-2.5 px-3 border rounded-lg hover:brightness-110 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 text-center leading-tight"
+          className="bx-dark-btn min-h-[44px] py-2.5 px-3 border rounded-lg hover:brightness-110 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 text-center leading-tight"
         >
           {isSharingHd ? (
-            <Loader2 className="w-4 h-4 shrink-0 animate-spin text-[#FFD88A]" />
+            <Loader2 className="w-4 h-4 shrink-0 animate-spin" style={{ color: 'var(--bx-head-sub)' }} />
           ) : (
-            <Share2 className="w-4 h-4 shrink-0 text-[#FFD88A]" />
+            <Share2 className="w-4 h-4 shrink-0" style={{ color: 'var(--bx-head-sub)' }} />
           )}
           <span className="truncate">{t('panchang.sharePanchang', 'पंचांग शेयर करें (Share)')}</span>
         </button>
@@ -1107,16 +1107,16 @@ export const MoonPhaseChart: React.FC<MoonPhaseChartProps> = ({
           onClick={handleSaveHdImage}
           disabled={isSavingHd}
           style={{
-            background: 'linear-gradient(180deg, #C67300 0%, #8B1E1E 100%)',
+            background: 'linear-gradient(180deg, var(--bx-mark) 0%, var(--bx-header) 100%)',
             color: '#FFFFFF',
-            borderColor: '#E5A93B',
+            borderColor: 'var(--bx-gold)',
           }}
-          className="min-h-[44px] py-2.5 px-3 border rounded-lg hover:brightness-110 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 text-center leading-tight"
+          className="bx-dark-btn min-h-[44px] py-2.5 px-3 border rounded-lg hover:brightness-110 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 text-center leading-tight"
         >
           {isSavingHd ? (
-            <Loader2 className="w-4 h-4 shrink-0 animate-spin text-amber-200" />
+            <Loader2 className="w-4 h-4 shrink-0 animate-spin" style={{ color: 'var(--bx-head-sub)' }} />
           ) : (
-            <Download className="w-4 h-4 shrink-0 text-amber-200" />
+            <Download className="w-4 h-4 shrink-0" style={{ color: 'var(--bx-head-sub)' }} />
           )}
           <span className="truncate">{t('panchang.saveHd1080', 'HD में सेव करें (1080p)')}</span>
         </button>

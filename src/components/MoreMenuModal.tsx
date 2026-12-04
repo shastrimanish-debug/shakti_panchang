@@ -485,7 +485,7 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({
             </div>
 
             {/* Quick 8 Devotional Light Themes Horizontal / Grid Swatches */}
-            <div className="grid grid-cols-4 gap-1.5 mb-2">
+            <div data-theme-preview="true" className="grid grid-cols-4 gap-1.5 mb-2">
               {DEVOTIONAL_THEMES.filter((t) => t.isLight).slice(0, 8).map((thm) => {
                 const isSelected = theme === thm.id;
                 return (

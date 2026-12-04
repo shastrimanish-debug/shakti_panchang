@@ -65,21 +65,30 @@ export const ThemeSelectorModal: React.FC<ThemeSelectorModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl max-h-[92vh] flex flex-col rounded-3xl overflow-hidden shadow-2xl border border-amber-300/80 bg-gradient-to-b from-[#FFFDF9] via-[#FFF9EE] to-[#FFF4DE] dark:from-[#1F140D] dark:to-[#170E08] text-[#3E2714] dark:text-[#FAF2E4]"
-        style={{ color: '#3E2714' }}
+        data-theme-preview="true"
+        className="w-full max-w-xl max-h-[92vh] flex flex-col rounded-3xl overflow-hidden shadow-2xl border-2 transition-colors duration-200"
+        style={{
+          backgroundColor: selectedTheme.bgHex,
+          borderColor: selectedTheme.borderHex,
+          color: selectedTheme.isLight ? '#1e293b' : '#FAF2E4',
+        }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Header — dynamically previews the selected theme's own color */}
         <div
-          style={{ backgroundColor: '#5C2D11', color: '#FFFFFF' }}
-          className="bx-modal-dark-head p-3.5 sm:p-4 border-b border-amber-200/90 bg-gradient-to-r from-[#5C2D11] via-[#7A3E18] to-[#5C2D11] flex items-center justify-between gap-2 shrink-0"
+          style={{
+            background: `linear-gradient(135deg, ${selectedTheme.headerHex} 0%, ${selectedTheme.accentHex} 100%)`,
+            color: '#FFFFFF',
+            borderColor: selectedTheme.borderHex,
+          }}
+          className="p-3.5 sm:p-4 border-b flex items-center justify-between gap-2 shrink-0 transition-colors duration-200"
         >
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-9 h-9 rounded-2xl bg-white/15 border border-amber-300/40 flex items-center justify-center shadow-inner shrink-0">
-              <Palette className="w-5 h-5 text-amber-200" />
+            <div className="w-9 h-9 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center shadow-inner shrink-0">
+              <Palette className="w-5 h-5 text-white" />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="font-granth font-black text-sm sm:text-base tracking-wide flex items-center flex-wrap gap-1.5" style={{ color: '#FFFDF5' }}>
+              <h3 className="font-granth font-black text-sm sm:text-base tracking-wide flex items-center flex-wrap gap-1.5" style={{ color: '#FFFFFF' }}>
                 <span className="truncate">
                   {lang === 'en'
                     ? 'Sacred Themes (9 Devotional Palettes)'
@@ -87,11 +96,11 @@ export const ThemeSelectorModal: React.FC<ThemeSelectorModalProps> = ({
                     ? 'પાવન ભક્તિમય પ્રકાશ થીમ્સ'
                     : 'पावन भक्तिमय प्रकाश थीम (९ दिव्य रंग)'}
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/30 font-sans font-bold shrink-0" style={{ color: '#FDE68A' }}>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/20 border border-white/30 font-sans font-bold shrink-0" style={{ color: '#FFFFFF' }}>
                   {lang === 'en' ? 'Live Preview' : lang === 'gu' ? 'લાઇવ પ્રિવ્યુ' : 'लाइव पूर्वावलोकन'}
                 </span>
               </h3>
-              <p className="text-[10px] sm:text-[11px] line-clamp-1" style={{ color: '#FEF08A' }}>
+              <p className="text-[10px] sm:text-[11px] line-clamp-1 opacity-90" style={{ color: '#FFFFFF' }}>
                 {lang === 'en'
                   ? 'Preview and choose your temple color palette before confirming'
                   : lang === 'gu'
@@ -114,7 +123,13 @@ export const ThemeSelectorModal: React.FC<ThemeSelectorModalProps> = ({
         {/* Modal Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3.5">
           {/* 🌟 1. INTERACTIVE LIVE APP PREVIEW CARD */}
-          <div className="rounded-2xl border border-amber-300/90 shadow-sm overflow-hidden bg-white/95">
+          <div
+            className="rounded-2xl border shadow-sm overflow-hidden"
+            style={{
+              backgroundColor: selectedTheme.cardBgHex,
+              borderColor: selectedTheme.borderHex,
+            }}
+          >
             {/* Preview Banner Bar */}
             <div
               className="px-3 py-2 border-b flex items-center justify-between text-xs font-bold"
@@ -309,18 +324,28 @@ export const ThemeSelectorModal: React.FC<ThemeSelectorModalProps> = ({
 
           {/* 🌟 2. 8 DEVOTIONAL LIGHT THEMES GRID */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-[#8C4A00] dark:text-amber-300 px-1">
+            <div
+              className="flex items-center justify-between text-xs font-bold px-1"
+              style={{ color: selectedTheme.isLight ? selectedTheme.headerHex : '#FDE68A' }}
+            >
               <span className="flex items-center gap-1">
-                <Sun className="w-3.5 h-3.5 text-amber-500" />
+                <Sun className="w-3.5 h-3.5" style={{ color: selectedTheme.accentHex }} />
                 <span>
                   {lang === 'en'
-                    ? 'Divine Light Themes (8 Palettes)'
+                    ? 'Divine Light Themes (9 Palettes)'
                     : lang === 'gu'
-                    ? 'દિવ્ય પ્રકાશ થીમ્સ (૮ પાવન રંગો)'
-                    : 'दिव्य प्रकाश थीम (८ पावन रंग)'}
+                    ? 'દિવ્ય પ્રકાશ થીમ્સ (૯ પાવન રંગો)'
+                    : 'दिव्य प्रकाश थीम (९ पावन रंग)'}
                 </span>
               </span>
-              <span className="text-[10px] bg-amber-500/20 text-[#8C4A00] dark:text-amber-300 px-2 py-0.5 rounded-full font-extrabold">
+              <span
+                className="text-[10px] px-2 py-0.5 rounded-full font-extrabold border"
+                style={{
+                  backgroundColor: selectedTheme.cardBgHex,
+                  borderColor: selectedTheme.borderHex,
+                  color: selectedTheme.accentHex,
+                }}
+              >
                 {DEVOTIONAL_THEMES.filter((t) => t.isLight).length} {lang === 'en' ? 'Themes' : 'पावन रंग'}
               </span>
             </div>
@@ -391,9 +416,12 @@ export const ThemeSelectorModal: React.FC<ThemeSelectorModalProps> = ({
             </div>
 
             {/* 🌟 3. NIGHT MODE OPTION */}
-            <div className="pt-2 border-t border-[#8C6239]/20">
-              <div className="text-[11px] font-bold text-[#8C4A00] dark:text-amber-300 px-1 mb-1.5 flex items-center gap-1">
-                <Moon className="w-3.5 h-3.5 text-amber-500" />
+            <div className="pt-2 border-t" style={{ borderColor: selectedTheme.borderHex }}>
+              <div
+                className="text-[11px] font-bold px-1 mb-1.5 flex items-center gap-1"
+                style={{ color: selectedTheme.isLight ? selectedTheme.headerHex : '#FDE68A' }}
+              >
+                <Moon className="w-3.5 h-3.5" style={{ color: selectedTheme.accentHex }} />
                 <span>
                   {lang === 'en'
                     ? 'Nocturnal / Night Theme'
@@ -445,11 +473,22 @@ export const ThemeSelectorModal: React.FC<ThemeSelectorModalProps> = ({
         </div>
 
         {/* 🌟 4. STICKY CONFIRMATION ACTION FOOTER */}
-        <div className="p-3 sm:p-3.5 border-t border-amber-200 bg-amber-100/70 dark:bg-stone-900 flex items-center justify-between gap-2 shrink-0">
+        <div
+          className="p-3 sm:p-3.5 border-t flex items-center justify-between gap-2 shrink-0 transition-colors duration-200"
+          style={{
+            backgroundColor: selectedTheme.cardBgHex,
+            borderColor: selectedTheme.borderHex,
+          }}
+        >
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2 rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-200/60 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs font-bold transition cursor-pointer"
+            style={{
+              borderColor: selectedTheme.borderHex,
+              color: selectedTheme.isLight ? selectedTheme.headerHex : '#E8DCCB',
+              backgroundColor: selectedTheme.bgHex,
+            }}
+            className="px-3.5 py-2 rounded-xl border text-xs font-bold transition cursor-pointer hover:brightness-95"
           >
             {lang === 'en' ? 'Cancel' : lang === 'gu' ? 'રદ કરો' : 'रद्द करें'}
           </button>
@@ -458,10 +497,10 @@ export const ThemeSelectorModal: React.FC<ThemeSelectorModalProps> = ({
             type="button"
             onClick={handleApply}
             style={{
-              backgroundColor: selectedTheme.accentHex,
+              background: `linear-gradient(135deg, ${selectedTheme.headerHex} 0%, ${selectedTheme.accentHex} 100%)`,
               color: '#FFFFFF',
             }}
-            className="bx-dark-btn flex-1 max-w-xs px-4 py-2 rounded-xl text-white text-xs font-black shadow-md hover:brightness-105 active:scale-98 transition flex items-center justify-center gap-1.5 cursor-pointer"
+            className="flex-1 max-w-xs px-4 py-2 rounded-xl text-white text-xs font-black shadow-md hover:brightness-105 active:scale-98 transition flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <CheckCircle2 className="w-4 h-4 text-white" />
             <span style={{ color: '#FFFFFF' }}>

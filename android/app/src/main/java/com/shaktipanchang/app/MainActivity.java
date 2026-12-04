@@ -48,7 +48,15 @@ public class MainActivity extends BridgeActivity {
 
         View contentView = findViewById(android.R.id.content);
         if (contentView != null) {
-            contentView.setBackgroundColor(Color.parseColor("#3a140c"));
+            android.content.SharedPreferences bootPrefs = getSharedPreferences("shakti_boot", MODE_PRIVATE);
+            String savedBarHex = bootPrefs.getString("system_bar_color", "#5c3a21");
+            int barColor = Color.parseColor("#5c3a21");
+            try {
+                barColor = Color.parseColor(savedBarHex);
+            } catch (Throwable ignored) {
+                barColor = Color.parseColor("#5c3a21");
+            }
+            contentView.setBackgroundColor(barColor);
             ViewCompat.setOnApplyWindowInsetsListener(contentView, (v, windowInsets) -> {
                 Insets bars = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()

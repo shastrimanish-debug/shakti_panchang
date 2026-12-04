@@ -1605,33 +1605,33 @@ export function TodayBoard({
             setIsTithiNirnayaOpen(true);
           }}
           style={{
-            backgroundColor: "#5C2D11",
+            background: "linear-gradient(135deg, var(--bx-header) 0%, var(--bx-header-2) 100%)",
             color: "#FFFFFF",
             borderColor: "var(--bx-gold)",
           }}
           className="bx-dark-surface w-full p-3 rounded-[9px] border flex items-center justify-between gap-2.5 cursor-pointer transition"
         >
           <div className="flex items-center gap-2.5 text-left min-w-0 flex-1">
-            <div className="w-8 h-8 rounded-[8px] bg-white/15 border border-amber-300/35 flex items-center justify-center shrink-0">
-              <Scale className="w-4 h-4" style={{ color: "#FDE68A" }} />
+            <div className="w-8 h-8 rounded-[8px] bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+              <Scale className="w-4 h-4" style={{ color: "var(--bx-head-sub)" }} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold flex items-center gap-1.5 flex-wrap" style={{ color: "#FFFDF5" }}>
+              <div className="text-xs font-bold flex items-center gap-1.5 flex-wrap" style={{ color: "#FFFFFF" }}>
                 <span>
                   {dailyDecision.isFestivalToday
                     ? `✨ ${dailyDecision.title}`
                     : dailyDecision.title}
                 </span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-400/20 border border-amber-400/30 font-bold" style={{ color: "#FDE68A" }}>
+                <span className="text-[10px] px-1.5 py-0.2 rounded bg-white/15 border border-white/25 font-bold" style={{ color: "var(--bx-head-sub)" }}>
                   {dailyDecision.badgeText}
                 </span>
               </div>
-              <div className="text-[11px] leading-snug mt-0.5 line-clamp-2" style={{ color: "#FEF08A" }}>
+              <div className="text-[11px] leading-snug mt-0.5 line-clamp-2" style={{ color: "var(--bx-head-sub)" }}>
                 {dailyDecision.bannerNotice}
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 shrink-0" style={{ color: "#FDE68A" }} />
+          <ChevronRight className="w-4 h-4 shrink-0" style={{ color: "var(--bx-head-sub)" }} />
         </button>
 
         <button

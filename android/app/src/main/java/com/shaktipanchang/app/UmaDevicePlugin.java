@@ -10,11 +10,13 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
@@ -433,6 +435,34 @@ public class UmaDevicePlugin extends Plugin {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
             }
         } catch (Exception ignored) {
+        }
+    }
+
+    @PluginMethod
+    public void setSystemBarColor(PluginCall call) {
+        String hex = call.getString("color", "#5c3a21");
+        if (hex == null || hex.trim().isEmpty()) {
+            call.resolve();
+            return;
+        }
+        try {
+            final int parsed = Color.parseColor(hex.trim());
+            SharedPreferences prefs = getContext().getSharedPreferences("shakti_boot", Context.MODE_PRIVATE);
+            prefs.edit().putString("system_bar_color", hex.trim()).apply();
+            if (getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
+                    try {
+                        View contentView = getActivity().findViewById(android.R.id.content);
+                        if (contentView != null) {
+                            contentView.setBackgroundColor(parsed);
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                });
+            }
+            call.resolve();
+        } catch (Exception e) {
+            call.resolve();
         }
     }
 }

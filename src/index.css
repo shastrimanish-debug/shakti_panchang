@@ -154,9 +154,9 @@
 }
 
 .flutter-pill-tab-active {
-  background: linear-gradient(135deg, #5C3A21 0%, #462B17 100%);
-  color: #FFF6E5;
-  box-shadow: 0 2px 10px rgba(70, 43, 23, 0.25);
+  background: linear-gradient(135deg, var(--bx-header, #5C3A21) 0%, var(--bx-header-2, #462B17) 100%);
+  color: #FFFFFF;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--bx-header, #462B17) 28%, transparent);
 }
 
 /* Flutter Touch Ripple Feel */
@@ -385,11 +385,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d4b584;
+  background: var(--bx-line, #d4b584);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #b56a00;
+  background: var(--bx-gold, #b56a00);
 }
 
 /* ==========================================================================
