@@ -173,9 +173,12 @@ export interface AppReminder {
   id: string;
   title: string;
   date?: string;
+  timeStr?: string;
   body?: string;
   timestamp?: number;
   type?: string;
+  leadDays?: number;
+  alarmIds?: string[];
   createdAt?: number | string;
   category?: 'festival' | 'vrat' | 'muhurat' | 'personal';
   notes?: string;

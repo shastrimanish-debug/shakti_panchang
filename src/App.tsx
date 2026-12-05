@@ -6,6 +6,7 @@ import { getStoredLocation, getSavedKundaliProfiles, syncKundaliProfilesWithNati
 import { calculateVedicPanchang } from './services/astronomy';
 import { fetchDynamicPanchang, getLocalizedPanchang } from './services/panchangApi';
 import { scheduleMorningBriefs } from './services/morningBrief';
+import { syncAllRecurringVratAlarms } from './services/vratReminders';
 import { SavedLocation, KundaliData, VedicPanchangData } from './types';
 import { BOOK_PAGES, getLocalizedBookPage } from './constants/bookPages';
 import { BhaktiHubBoard, BoardDock, BoardDrawer, BoardMenuButton, DrawerHostContext, ModuleBoard, TabMenuContext, TodayBoard } from './components/BoardShell';
@@ -473,7 +474,11 @@ export function App() {
       activeKundali?.lagnaRashi,
       currentDate,
     );
-  }, [currentLocation, activeKundali?.name, activeKundali?.lagnaRashi, currentDate]);
+    syncAllRecurringVratAlarms(
+      typeof currentLocation.timezoneHours === 'number' ? currentLocation.timezoneHours : 5.5,
+      currentLang,
+    );
+  }, [currentLocation, activeKundali?.name, activeKundali?.lagnaRashi, currentDate, currentLang]);
 
   // Current page book meta
   const currentIndex = BOOK_PAGES.findIndex((p) => p.id === activeTab);
@@ -1022,6 +1027,7 @@ export function App() {
 
             {activeTab === 'reminders' && (
               <RemindersView
+                location={currentLocation}
                 onOpenUmaModal={(query?: string) => {
                   if (query) setUmaInitialPrompt(query);
                   setIsUmaModalOpen(true);

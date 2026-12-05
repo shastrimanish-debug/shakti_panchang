@@ -336,7 +336,24 @@ public class UmaDevicePlugin extends Plugin {
         AlarmManager am = (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
         if (am != null) am.cancel(pi);
         pi.cancel();
+        removePersistedAlarm(getContext(), id);
         call.resolve();
+    }
+
+    private static void removePersistedAlarm(Context ctx, String id) {
+        if (id == null) return;
+        try {
+            SharedPreferences sp = ctx.getSharedPreferences("sp_alarms", Context.MODE_PRIVATE);
+            JSONArray arr = new JSONArray(sp.getString("items", "[]"));
+            JSONArray next = new JSONArray();
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject old = arr.getJSONObject(i);
+                if (id.equals(old.optString("id"))) continue;
+                next.put(old);
+            }
+            sp.edit().putString("items", next.toString()).apply();
+        } catch (Exception ignored) {
+        }
     }
 
     private void armReminder(PluginCall call) {
