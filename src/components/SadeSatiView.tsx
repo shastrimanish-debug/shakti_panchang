@@ -3,6 +3,7 @@ import { KundaliData, SavedLocation } from '../types';
 import { calculateSadeSati, calculateDailyTransits, SadeSatiStatus, PlanetTransitInfo } from '../services/sadesati';
 import { Shield, AlertTriangle, Sparkles, CheckCircle, Info, Clock, Calendar, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../i18n';
+import { VedicDatePickerModal } from './VedicDateTimePickerModals';
 
 interface SadeSatiViewProps {
   activeKundali: KundaliData | null;
@@ -18,10 +19,15 @@ export const SadeSatiView: React.FC<SadeSatiViewProps> = ({
   const { language } = useLanguage();
   const [transitDate, setTransitDate] = useState<string>(() => {
     const today = new Date();
-    return today.toISOString().split('T')[0];
+    const y = today.getFullYear();
+    const m = String(today.getMonth() + 1).padStart(2, '0');
+    const d = String(today.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
   });
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
-  const selectedDate = new Date(transitDate);
+  const [ty, tm, td] = transitDate.split('-').map(Number);
+  const selectedDate = new Date(ty || new Date().getFullYear(), (tm || 1) - 1, td || 1, 12, 0, 0);
 
   const locale = language === 'gu' ? 'gu-IN' : language === 'en' ? 'en-US' : 'hi-IN';
 
@@ -84,24 +90,20 @@ export const SadeSatiView: React.FC<SadeSatiViewProps> = ({
           </div>
         </div>
 
-        {/* Date Picker for Transit */}
-        <div className="flex items-center gap-1.5 bg-[#F4E8D1] px-2.5 py-1.5 rounded-lg border border-[#8C6239]/30">
+        {/* Date Picker for Transit (Android WebView safe custom modal) */}
+        <button
+          type="button"
+          onClick={() => setIsDatePickerOpen(true)}
+          className="flex items-center gap-1.5 bg-[#F4E8D1] px-2.5 py-1.5 rounded-lg border border-[#8C6239]/30 cursor-pointer active:scale-95 transition"
+        >
           <Calendar className="w-3.5 h-3.5 text-[#B56A00]" />
           <span className="text-[11px] font-bold text-[#5C3A21]">
             {language === 'en' ? 'Transit Date:' : language === 'gu' ? 'ગોચર તારીખ:' : 'गोचर तिथि:'}
           </span>
-          <input
-            type="date"
-            value={transitDate}
-            onChange={(e) => setTransitDate(e.target.value)}
-            onClick={(e) => {
-              try {
-                (e.currentTarget as any).showPicker?.();
-              } catch {}
-            }}
-            className="bg-white border border-[#8C6239]/30 rounded px-1.5 py-0.5 text-xs text-[#5C3A21] outline-none cursor-pointer"
-          />
-        </div>
+          <span className="bg-white border border-[#8C6239]/30 rounded px-2 py-0.5 text-xs font-bold text-[#5C3A21]">
+            {selectedDate.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}
+          </span>
+        </button>
       </div>
 
       {/* Main Sade Sati Status Card */}
@@ -296,6 +298,14 @@ export const SadeSatiView: React.FC<SadeSatiViewProps> = ({
           ))}
         </div>
       </div>
+
+      <VedicDatePickerModal
+        isOpen={isDatePickerOpen}
+        value={transitDate}
+        onChange={(val) => setTransitDate(val)}
+        onClose={() => setIsDatePickerOpen(false)}
+        title={language === 'en' ? 'Select Transit Date' : language === 'gu' ? 'ગોચર તારીખ પસંદ કરો' : 'गोचर तिथि चुनें'}
+      />
     </div>
   );
 };

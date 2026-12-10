@@ -12,6 +12,27 @@ export interface ReleaseNote {
 
 export const APP_RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "1.0.92",
+    versionCode: 92,
+    date: "दिसंबर 2026",
+    title: "संस्करण ९२ (v1.0.92) - सम्पूर्ण ऐप बग ऑडिट व Play Store स्थिरता सुधार",
+    highlights: [
+      "संपूर्ण ऐप से Android सफेद डेट-पिकर बग समाप्त: साढ़ेसाती, दैनिक गोचर, मुख्य पंचांग व उमा सहायक जन्म-विवरण में भी अब थीम के अनुरूप कस्टम वैदिक कैलेंडर खुलता है — कहीं भी खाली सफेद SET/CANCEL स्क्रीन नहीं आती।",
+      "हर मोडल व इंडेक्स ड्रॉअर में Android बैक बटन फिक्स: श्लोक पोस्टर, यात्रा नगर चयन, गोत्र सूची, आचार्य परामर्श, गीता/दुर्गा सप्तशती/ग्रंथ इंडेक्स व राशिफल ड्रॉअर पर फोन का बैक बटन दबाने से अब केवल वही परत बंद होती है।",
+      "आवाज़ रोकना, समय टाइपिंग व Android सुरक्षा सुधार: स्टोरी कार्ड में स्पीकर बटन दोबारा दबाने पर आवाज़ तुरंत रुकती है, उमा जन्म-समय टाइप करना सुगम हुआ तथा Android 13–16 नोटिफिकेशन/बूट सुरक्षा और मजबूत की गई।"
+    ],
+    details: [
+      {
+        category: "प्री-रिलीज़ बग फिक्स व Android स्थिरता",
+        items: [
+          "SadeSatiView, DailyGocharView, DashboardView व UmaAssistantModal से सभी नेटिव HTML <input type='date'> हटाकर VedicDatePickerModal लगाया गया।",
+          "ShlokaPosterModal, AstrologerConnectModal, YatraCityPickerModal, Gotra Modal, DevtaArpan Rules Modal व सभी स्क्रिप्चर TOC ड्रॉअर्स में shakti-hardware-back समर्थन जोड़ा गया।",
+          "UniversalStoryDeck वॉयस टॉगल, BootReceiver ACTION_BOOT_COMPLETED जाँच व ReminderReceiver Android 13+ SecurityException सुरक्षा जोड़ी गई।"
+        ]
+      }
+    ]
+  },
+  {
     version: "1.0.91",
     versionCode: 91,
     date: "दिसंबर 2026",

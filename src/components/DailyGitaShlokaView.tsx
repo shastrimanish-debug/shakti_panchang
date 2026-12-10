@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { GITA_SHLOKAS, getLocalizedGitaShloka } from '../data/gitaShlokas';
 import { shlokaChrome } from '../constants/shlokas';
 import { Sparkles, Share2, Volume2, VolumeX, BookOpen, ChevronLeft, ChevronRight, Copy, Check, Bookmark, Menu, X, Search, ArrowLeft } from 'lucide-react';
@@ -38,6 +38,17 @@ export const DailyGitaShlokaView: React.FC<DailyGitaShlokaViewProps> = ({
     setIsTocOpen(true);
     return true;
   });
+
+  useEffect(() => {
+    if (!isTocOpen) return;
+    const onBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      setIsTocOpen(false);
+    };
+    window.addEventListener('shakti-hardware-back', onBack);
+    return () => window.removeEventListener('shakti-hardware-back', onBack);
+  }, [isTocOpen]);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [posterData, setPosterData] = useState<ShlokaPosterData | null>(null);
 

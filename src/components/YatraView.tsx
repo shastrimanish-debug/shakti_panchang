@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { VedicPanchangData, SavedLocation } from '../types';
 import { COMMON_INDIAN_CITIES, calculateYatraShool, type IndianCity } from '../services/disha';
 import { CheckCircle2, ShieldAlert, Search, X } from 'lucide-react';
@@ -52,6 +53,17 @@ function YatraCityPickerModal({
   const [search, setSearch] = useState('');
   const [regionFilter, setRegionFilter] = useState('all');
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      onClose();
+    };
+    window.addEventListener('shakti-hardware-back', onBack, true);
+    return () => window.removeEventListener('shakti-hardware-back', onBack, true);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const needle = search.trim().toLowerCase();
@@ -62,9 +74,9 @@ function YatraCityPickerModal({
     return `${c.name} ${c.state}`.toLowerCase().includes(needle);
   });
 
-  return (
+  const modalEl = (
     <div
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-[150] bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -240,6 +252,8 @@ function YatraCityPickerModal({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalEl, document.body) : modalEl;
 }
 
 export const YatraView: React.FC<YatraViewProps> = ({

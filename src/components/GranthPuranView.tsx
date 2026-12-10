@@ -92,6 +92,17 @@ export const GranthPuranView: React.FC<GranthPuranViewProps> = ({
   });
 
   useEffect(() => {
+    if (!isTocOpen) return;
+    const onBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      setIsTocOpen(false);
+    };
+    window.addEventListener('shakti-hardware-back', onBack);
+    return () => window.removeEventListener('shakti-hardware-back', onBack);
+  }, [isTocOpen]);
+
+  useEffect(() => {
     return () => {
       stopUmaSpeech();
     };

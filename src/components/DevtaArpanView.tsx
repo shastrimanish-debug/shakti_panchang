@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   DEVTA_ARPAN_DATA,
   DevtaModule,
@@ -56,6 +56,17 @@ export const DevtaArpanView: React.FC<DevtaArpanViewProps> = ({
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [showRulesModal, setShowRulesModal] = useState<boolean>(false);
   const [showProhibitionView, setShowProhibitionView] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!showRulesModal) return;
+    const onBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      setShowRulesModal(false);
+    };
+    window.addEventListener('shakti-hardware-back', onBack, true);
+    return () => window.removeEventListener('shakti-hardware-back', onBack, true);
+  }, [showRulesModal]);
 
   const deities = DEVTA_ARPAN_DATA.devta_arpan_modules;
 

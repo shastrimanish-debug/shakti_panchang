@@ -51,6 +51,7 @@ import {
 } from '../constants/bookPages';
 import { getCalcSettings } from '../services/engine/calcSettings';
 import { CalcSettingsPanel } from './CalcSettingsPanel';
+import { VedicDatePickerModal } from './VedicDateTimePickerModals';
 
 export interface DashboardViewProps {
   panchang: VedicPanchangData | null;
@@ -146,6 +147,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [complexity, setComplexity] = useState<DashboardComplexity>(readInitialComplexity);
   const [showTraditionDrawer, setShowTraditionDrawer] = useState(false);
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [settingsRev, setSettingsRev] = useState(0);
 
   useEffect(() => {
@@ -291,9 +293,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     }
   };
 
-  const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.valueAsDate && onDateChange) {
-      onDateChange(e.target.valueAsDate);
+  const activeDateYMD = `${activeDate.getFullYear()}-${String(activeDate.getMonth() + 1).padStart(2, '0')}-${String(activeDate.getDate()).padStart(2, '0')}`;
+
+  const handleVedicDateSelect = (ymd: string) => {
+    if (!ymd || !onDateChange) return;
+    const [y, m, d] = ymd.split('-').map(Number);
+    if (y && m && d) {
+      onDateChange(new Date(y, m - 1, d, 12, 0, 0));
     }
   };
 
@@ -371,18 +377,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          <div className="relative flex items-center px-2 min-h-[40px]">
+          <button
+            type="button"
+            onClick={() => setIsDatePickerOpen(true)}
+            aria-label={L('तिथि चुनें', 'Select Date', 'તારીખ પસંદ કરો')}
+            className="relative flex items-center gap-1.5 px-2.5 min-h-[40px] rounded-xl hover:bg-amber-200/40 transition cursor-pointer"
+          >
+            <Calendar className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
             <span className="text-xs font-black text-[#5C3A21] dark:text-amber-200 tabular-nums">
               {formattedFullDate}
             </span>
-            <input
-              type="date"
-              value={activeDate.toISOString().split('T')[0]}
-              onChange={handleDateInputChange}
-              aria-label={L('तिथि चुनें', 'Select Date', 'તારીખ પસંદ કરો')}
-              className="absolute inset-0 opacity-0 cursor-pointer w-full"
-            />
-          </div>
+          </button>
 
           <button
             type="button"
@@ -1095,6 +1100,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           )}
         </>
       )}
+
+      <VedicDatePickerModal
+        isOpen={isDatePickerOpen}
+        value={activeDateYMD}
+        onChange={handleVedicDateSelect}
+        onClose={() => setIsDatePickerOpen(false)}
+        title={L('पंचांग तिथि चुनें', 'Select Panchang Date', 'પંચાંગ તારીખ પસંદ કરો')}
+      />
     </div>
   );
 };

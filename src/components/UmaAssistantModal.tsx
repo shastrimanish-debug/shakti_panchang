@@ -18,6 +18,7 @@ import {
 import { PdfSuccessModal, PdfSuccessInfo } from './PdfSuccessModal';
 import { UpayParchiModal } from './UpayParchiModal';
 import { ParchmentSelect } from './ParchmentSelect';
+import { VedicDatePickerModal } from './VedicDateTimePickerModals';
 import { calculateKundali } from '../services/kundali';
 import { searchGlobalCities } from '../services/globalCities';
 import { useLanguage } from '../i18n';
@@ -397,6 +398,7 @@ export const UmaAssistantModal: React.FC<UmaAssistantModalProps> = ({
   const [autoSpeak, setAutoSpeak] = useState(isAudioEnabled);
   const [playingVoiceId, setPlayingVoiceId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [isBirthDatePickerOpen, setIsBirthDatePickerOpen] = useState<boolean>(false);
   const [umaNotice, setUmaNotice] = useState<string | null>(null);
   const showUmaNotice = (msg: string) => {
     setUmaNotice(msg);
@@ -1469,19 +1471,20 @@ Location: ${locationName}`;
                   />
                 </div>
 
-                {/* 2. Birth Date */}
+                {/* 2. Birth Date (Android WebView safe custom modal) */}
                 <div>
                   <label className="block text-[11px] font-bold text-[#5C3A21] mb-1 flex items-center gap-1 font-serif">
                     <Calendar className="w-3 h-3 text-[#B56A00]" />
                     <span>{pickL(cLang, 'जन्म तिथि *', 'Birth Date *', 'જન્મ તારીખ *')}</span>
                   </label>
-                  <input
-                    type="date"
-                    value={birthDate}
-                    onChange={(e) => setBirthDate(e.target.value)}
-                    required
-                    className="w-full bg-[#FFFDF8] border border-[#8C6239]/40 rounded-lg px-2.5 py-1.5 text-xs text-[#3E2714] focus:outline-none focus:ring-1 focus:ring-[#7A1D1D]"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setIsBirthDatePickerOpen(true)}
+                    className="w-full bg-[#FFFDF8] border border-[#8C6239]/40 rounded-lg px-2.5 py-1.5 text-xs text-left text-[#3E2714] font-semibold flex items-center justify-between gap-1 cursor-pointer"
+                  >
+                    <span className="truncate">{birthDate || '1995-01-01'}</span>
+                    <Calendar className="w-3.5 h-3.5 text-[#B56A00] shrink-0" />
+                  </button>
                 </div>
 
                 {/* 3. Birth Time */}
@@ -1492,21 +1495,29 @@ Location: ${locationName}`;
                   </label>
                   <div className="flex items-center gap-1">
                     <input
-                      type="number"
-                      min="1"
-                      max="12"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={2}
                       value={birthHour}
-                      onChange={(e) => setBirthHour(e.target.value.padStart(2, '0'))}
+                      onChange={(e) => setBirthHour(e.target.value.replace(/\D/g, '').slice(0, 2))}
+                      onBlur={() => {
+                        const n = Math.max(1, Math.min(12, parseInt(birthHour || '12', 10) || 12));
+                        setBirthHour(String(n).padStart(2, '0'));
+                      }}
                       className="w-12 text-center bg-[#FFFDF8] border border-[#8C6239]/40 rounded-lg py-1.5 text-xs text-[#3E2714]"
                       title={pickL(cLang, 'घंटे (1-12)', 'Hours (1-12)', 'કલાક (1-12)')}
                     />
                     <span className="text-[#8C6239] font-bold">:</span>
                     <input
-                      type="number"
-                      min="0"
-                      max="59"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={2}
                       value={birthMinute}
-                      onChange={(e) => setBirthMinute(e.target.value.padStart(2, '0'))}
+                      onChange={(e) => setBirthMinute(e.target.value.replace(/\D/g, '').slice(0, 2))}
+                      onBlur={() => {
+                        const n = Math.max(0, Math.min(59, parseInt(birthMinute || '0', 10) || 0));
+                        setBirthMinute(String(n).padStart(2, '0'));
+                      }}
                       className="w-12 text-center bg-[#FFFDF8] border border-[#8C6239]/40 rounded-lg py-1.5 text-xs text-[#3E2714]"
                       title={pickL(cLang, 'मिनट (0-59)', 'Minutes (0-59)', 'મિનિટ (0-59)')}
                     />
@@ -2193,6 +2204,14 @@ Location: ${locationName}`;
               );
             }
           }}
+        />
+
+        <VedicDatePickerModal
+          isOpen={isBirthDatePickerOpen}
+          value={birthDate}
+          onChange={(val) => setBirthDate(val)}
+          onClose={() => setIsBirthDatePickerOpen(false)}
+          title={pickL(cLang, 'जन्म तिथि चुनें', 'Select Birth Date', 'જન્મ તારીખ પસંદ કરો')}
         />
       </div>
     </div>,

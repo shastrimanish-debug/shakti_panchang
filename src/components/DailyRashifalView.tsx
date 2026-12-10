@@ -296,6 +296,17 @@ export const DailyRashifalView: React.FC<DailyRashifalViewProps> = ({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!isSidebarOpen) return;
+    const onBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      setIsSidebarOpen(false);
+    };
+    window.addEventListener('shakti-hardware-back', onBack);
+    return () => window.removeEventListener('shakti-hardware-back', onBack);
+  }, [isSidebarOpen]);
+
+  useEffect(() => {
     if (!lagnaRashi) return;
     const idx = RASHI_META.findIndex(
       (r) =>

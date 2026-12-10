@@ -135,6 +135,17 @@ export const ShlokaPosterModal: React.FC<ShlokaPosterModalProps> = ({
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      onClose();
+    };
+    window.addEventListener('shakti-hardware-back', onBack, true);
+    return () => window.removeEventListener('shakti-hardware-back', onBack, true);
+  }, [isOpen, onClose]);
+
   const generatePosterCanvas = useCallback(() => {
     if (!data) return;
     const canvas = canvasRef.current;

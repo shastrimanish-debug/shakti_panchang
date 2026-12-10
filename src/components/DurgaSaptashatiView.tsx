@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useContext } from 'react';
+import React, { useState, useMemo, useContext, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { DURGA_CHAPTERS, DURGA_ANGAS } from '../data/durgaSaptashatiData';
 import { localizeAnga, localizeChapter, saptUi } from '../data/saptashatiLocale';
@@ -90,6 +90,17 @@ export const DurgaSaptashatiView: React.FC<{
     setIsTocOpen(true);
     return true;
   });
+
+  useEffect(() => {
+    if (!isTocOpen) return;
+    const onBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      setIsTocOpen(false);
+    };
+    window.addEventListener('shakti-hardware-back', onBack);
+    return () => window.removeEventListener('shakti-hardware-back', onBack);
+  }, [isTocOpen]);
 
   // Audio Speech States
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);

@@ -359,6 +359,17 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
   const [milanPosterData, setMilanPosterData] = useState<ShlokaPosterData | null>(null);
   const [isUpayParchiOpen, setIsUpayParchiOpen] = useState(false);
 
+  useEffect(() => {
+    if (!isGotraModalOpen) return;
+    const onBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      setIsGotraModalOpen(false);
+    };
+    window.addEventListener('shakti-hardware-back', onBack, true);
+    return () => window.removeEventListener('shakti-hardware-back', onBack, true);
+  }, [isGotraModalOpen]);
+
   const handleLoadSampleMilan = () => {
     setMilanInputMode('dob');
     setBoyName(L('श्री राम', 'Sri Rama', 'શ્રી રામ'));

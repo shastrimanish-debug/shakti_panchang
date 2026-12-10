@@ -37,6 +37,12 @@ public class ReminderReceiver extends BroadcastReceiver {
             .setPriority(NotificationCompat.PRIORITY_HIGH);
 
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm != null) nm.notify(nid, builder.build());
+        if (nm != null) {
+            try {
+                nm.notify(nid, builder.build());
+            } catch (SecurityException ignored) {
+                // Notification permission may have been revoked by user in system settings.
+            }
+        }
     }
 }

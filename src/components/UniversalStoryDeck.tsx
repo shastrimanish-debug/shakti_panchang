@@ -242,8 +242,13 @@ export const UniversalStoryDeck: React.FC<UniversalStoryDeckProps> = ({
               <button
                 type="button"
                 className="bx-iconbtn shrink-0"
-                title="सुनें"
+                title={isSpeaking ? "रोकें" : "सुनें"}
                 onClick={() => {
+                  if (isSpeaking) {
+                    stopUmaSpeech();
+                    setIsSpeaking(false);
+                    return;
+                  }
                   const text = slide.voiceText || `${slide.title}। ${slide.subtitle || ""}`;
                   setIsSpeaking(true);
                   void speakUma(text).finally(() => setIsSpeaking(false));

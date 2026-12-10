@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { MessageCircle, Phone, Sparkles, X, ShieldCheck, Award } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -22,6 +23,17 @@ export const AstrologerConnectModal: React.FC<AstrologerConnectModalProps> = ({
   const [selectedService, setSelectedService] = useState<'chat' | 'call'>('chat');
   const [userQuery, setUserQuery] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onBack = (e: Event) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      onClose();
+    };
+    window.addEventListener('shakti-hardware-back', onBack, true);
+    return () => window.removeEventListener('shakti-hardware-back', onBack, true);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -60,9 +72,9 @@ export const AstrologerConnectModal: React.FC<AstrologerConnectModalProps> = ({
     document.body.removeChild(a);
   };
 
-  return (
+  const modalEl = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
@@ -183,4 +195,6 @@ export const AstrologerConnectModal: React.FC<AstrologerConnectModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalEl, document.body) : modalEl;
 };

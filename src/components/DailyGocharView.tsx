@@ -7,6 +7,7 @@ import { Sparkles, Calendar, ArrowRight, Shield, Star, Compass, Clock, CheckCirc
 import { useLanguage } from '../i18n';
 import { trPlanet, trRashi, trVedic } from '../i18n/vedicTranslate';
 import { triggerHapticSelection } from '../utils/haptics';
+import { VedicDatePickerModal } from './VedicDateTimePickerModals';
 
 function pickL<T>(lang: string, hi: T, en: T, gu: T): T {
   const c = (lang || 'hi').slice(0, 2).toLowerCase();
@@ -33,10 +34,15 @@ export const DailyGocharView: React.FC<DailyGocharViewProps> = ({
   const { language } = useLanguage();
   const cLang = (language || 'hi').slice(0, 2).toLowerCase();
   const [selectedDateStr, setSelectedDateStr] = useState<string>(() => {
-    return new Date().toISOString().split('T')[0];
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   });
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
-  const selectedDate = useMemo(() => new Date(selectedDateStr), [selectedDateStr]);
+  const selectedDate = useMemo(() => {
+    const [y, m, d] = selectedDateStr.split('-').map(Number);
+    return new Date(y || new Date().getFullYear(), (m || 1) - 1, d || 1, 12, 0, 0);
+  }, [selectedDateStr]);
 
   const gocharData: DailyGocharData = useMemo(() => {
     return calculateDailyGochar(
@@ -79,27 +85,24 @@ export const DailyGocharView: React.FC<DailyGocharViewProps> = ({
           </div>
         </div>
 
-        {/* Date Selector */}
-        <div className="flex items-center gap-2 bg-[#FAF2E4] px-2.5 py-1.5 rounded-xl border border-[#D6B892]">
+        {/* Date Selector (Android WebView safe custom modal) */}
+        <button
+          type="button"
+          onClick={() => setIsDatePickerOpen(true)}
+          className="flex items-center gap-2 bg-[#FAF2E4] px-2.5 py-1.5 rounded-xl border border-[#D6B892] cursor-pointer active:scale-95 transition"
+        >
           <Calendar className="w-4 h-4 text-[#8C4A00]" />
           <span className="text-xs font-bold text-[#5C3A21]">
             {pickL(cLang, 'गोचर तिथि:', 'Transit Date:', 'ગોચર તિથિ:')}
           </span>
-          <input
-            type="date"
-            value={selectedDateStr}
-            onClick={(e) => {
-              try {
-                (e.currentTarget as any).showPicker?.();
-              } catch {}
-            }}
-            onChange={(e) => {
-              setSelectedDateStr(e.target.value);
-              triggerHapticSelection();
-            }}
-            className="bg-white border border-[#D6B892] rounded-lg px-2 py-0.5 text-xs text-[#5C3A21] outline-none font-bold cursor-pointer"
-          />
-        </div>
+          <span className="bg-white border border-[#D6B892] rounded-lg px-2 py-0.5 text-xs text-[#5C3A21] font-bold">
+            {selectedDate.toLocaleDateString(cLang === 'en' ? 'en-IN' : cLang === 'gu' ? 'gu-IN' : 'hi-IN', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })}
+          </span>
+        </button>
       </div>
 
       {/* Active Kundali Moon Sign Alert or Prompt */}
@@ -324,6 +327,17 @@ export const DailyGocharView: React.FC<DailyGocharViewProps> = ({
           })}
         </div>
       </div>
+
+      <VedicDatePickerModal
+        isOpen={isDatePickerOpen}
+        value={selectedDateStr}
+        onChange={(val) => {
+          setSelectedDateStr(val);
+          triggerHapticSelection();
+        }}
+        onClose={() => setIsDatePickerOpen(false)}
+        title={pickL(cLang, 'गोचर तिथि चुनें', 'Select Transit Date', 'ગોચર તિથિ પસંદ કરો')}
+      />
     </div>
   );
 };
